@@ -54,54 +54,56 @@ function detectLanguage(code: string, lang: string): string {
   // Auto-detect from content
   const trimmed = code.trim()
 
-  // JSON detection
+  // JSON detection: starts with { or [
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
     try {
       JSON.parse(trimmed)
       return 'json'
     } catch {
-      // Not valid JSON
+      // Not valid JSON, continue detection
     }
   }
 
-  // Python
+  // Python detection: contains def keyword and colons but no braces
   if (trimmed.includes('def ') && trimmed.includes(':') && !trimmed.includes('{')) {
     return 'python'
   }
 
-  // JavaScript/TypeScript
+  // JavaScript/TypeScript detection: contains function keywords or ES6 syntax
   if (trimmed.includes('function ') || trimmed.includes('=>') || trimmed.includes('const ') || trimmed.includes('let ')) {
+    // TypeScript detection: contains type annotations
     if (trimmed.includes(': ') && (trimmed.includes('interface ') || trimmed.includes('type '))) {
       return 'typescript'
     }
     return 'javascript'
   }
 
-  // Java
+  // Java detection: contains Java-specific keywords
   if (trimmed.includes('public class') || trimmed.includes('private void') || trimmed.includes('System.out.println')) {
     return 'java'
   }
 
-  // Go
+  // Go detection: contains func keyword and package
   if (trimmed.includes('func ') && trimmed.includes('package ')) {
     return 'go'
   }
 
-  // SQL
+  // SQL detection: contains SELECT and FROM keywords
   if (trimmed.toUpperCase().includes('SELECT ') && trimmed.toUpperCase().includes('FROM ')) {
     return 'sql'
   }
 
-  // HTML/XML
+  // HTML/XML detection: starts with < tag
   if (trimmed.startsWith('<') && trimmed.includes('>')) {
     return 'html'
   }
 
-  // CSS
+  // CSS detection: contains CSS property patterns
   if (trimmed.includes('{') && (trimmed.includes('color:') || trimmed.includes('margin:') || trimmed.includes('padding:'))) {
     return 'css'
   }
 
+  // Default to plain text
   return 'text'
 }
 
@@ -118,6 +120,93 @@ function escapeHtml(str: string): string {
 }
 
 /**
+ * Add line numbers to highlighted code
+ *
+ * @param code - Escaped code string
+ * @returns HTML with line numbers
+ */
+function addLineNumbers(code: string): string {
+  const lines = code.split('\n')
+  const totalLines = lines.length
+
+  if (totalLines <= 1) {
+    return code
+  }
+
+  const lineNumbers = lines
+    .map((_, index) => {
+      const lineNum = index + 1
+      return `<span class="line-number">${lineNum}</span>`
+    })
+    .join('')
+
+  return `<span class="line-numbers">${lineNumbers}</span>${code}`
+}
+
+/**
+ * Supported languages for language switch dropdown
+ */
+const supportedLanguages = [
+  'javascript', 'typescript', 'python', 'java', 'go', 'json',
+  'html', 'css', 'sql', 'bash', 'ruby', 'powershell', 'yaml', 'markdown', 'xml'
+]
+
+/**
+ * Generate language switch dropdown HTML
+ *
+ * @param currentLang - Currently selected language
+ * @returns HTML for language dropdown
+ */
+function generateLangSwitchDropdown(currentLang: string): string {
+  const items = supportedLanguages
+    .map(lang => {
+      const isActive = lang === currentLang ? ' active' : ''
+      const label = lang.charAt(0).toUpperCase() + lang.slice(1)
+      return `<button class="lang-switch-item${isActive}" data-lang="${lang}">${label}</button>`
+    })
+    .join('')
+
+  return `<div class="lang-switch-dropdown">${items}</div>`
+}
+
+/**
+ * Generate copy button SVG icon HTML
+ *
+ * @returns SVG icon HTML string
+ */
+function getCopyButtonSvg(): string {
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+  </svg>`
+}
+
+/**
+ * Generate code block wrapper HTML
+ *
+ * @param detectedLang - Detected language
+ * @param code - Raw code content
+ * @param highlightedCode - Highlighted code HTML
+ * @returns Complete code block HTML
+ */
+function generateCodeBlockHtml(detectedLang: string, code: string, highlightedCode: string): string {
+  const dropdown = generateLangSwitchDropdown(detectedLang)
+  const codeWithLines = addLineNumbers(highlightedCode)
+
+  return `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(code)}">
+    <button class="copy-btn" aria-label="复制代码">${getCopyButtonSvg()}</button>
+    <button class="lang-switch-btn" aria-label="切换语言">
+      <span class="lang-switch-label">${detectedLang}</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    ${dropdown}
+    <pre class="hljs code-block"><code>${codeWithLines}</code></pre>
+  </pre>`
+}
+
+/**
  * Create slug from heading text
  */
 function slugify(text: string): string {
@@ -127,6 +216,35 @@ function slugify(text: string): string {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .trim()
+}
+
+/**
+ * Highlight code block for markdown-it
+ *
+ * @param str - Raw code string
+ * @param lang - Language hint
+ * @returns HTML string for code block
+ */
+function highlightCode(str: string, lang: string): string {
+  // Detect language from hint or content
+  const detectedLang = detectLanguage(str, lang)
+
+  // If highlight.js supports the language, use it
+  if (detectedLang && hljs.getLanguage(detectedLang)) {
+    try {
+      const highlighted = hljs.highlight(str, {
+        language: detectedLang,
+        ignoreIllegals: true
+      }).value
+      return generateCodeBlockHtml(detectedLang, str, highlighted)
+    } catch {
+      // Fall through to default rendering
+    }
+  }
+
+  // Default: render as plain text with escaping
+  const escapedCode = escapeHtml(str)
+  return generateCodeBlockHtml(detectedLang, str, escapedCode)
 }
 
 /**
@@ -140,27 +258,7 @@ function createMarkdownIt(config: Partial<MarkdownConfig> = {}): MarkdownIt {
     linkify: options.linkify,
     typographer: options.typographer,
     breaks: options.breaks,
-    highlight: function (str: string, lang: string): string {
-      // Detect language
-      const detectedLang = detectLanguage(str, lang)
-
-      // If language is specified and highlight.js supports it
-      if (detectedLang && hljs.getLanguage(detectedLang)) {
-        try {
-          const highlighted = hljs.highlight(str, {
-            language: detectedLang,
-            ignoreIllegals: true
-          }).value
-          return `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(str)}"><button class="copy-btn" aria-label="复制代码"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><button class="lang-switch-btn" aria-label="切换语言"><span class="lang-switch-label">${detectedLang}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div class="lang-switch-dropdown"></div><pre class="hljs code-block"><code>${highlighted}</code></pre></pre>`
-        } catch (_e) {
-          // Fall through to default
-        }
-      }
-
-      // Default rendering without highlighting
-      const defaultCode = `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(str)}"><button class="copy-btn" aria-label="复制代码"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><button class="lang-switch-btn" aria-label="切换语言"><span class="lang-switch-label">${detectedLang}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div class="lang-switch-dropdown"></div><pre class="hljs code-block"><code>${escapeHtml(str)}</code></pre></pre>`
-      return defaultCode
-    }
+    highlight: highlightCode
   })
 
   // Add ID to headings for anchor links
@@ -197,6 +295,23 @@ function getMarkdownIt(): MarkdownIt {
 }
 
 /**
+ * Wrap tables with copy button
+ *
+ * @param html - HTML string with tables
+ * @returns HTML with wrapped tables
+ */
+function wrapTables(html: string): string {
+  // Match table elements and wrap them
+  return html.replace(
+    /<table>/g,
+    '<div class="table-wrapper"><button class="table-copy-btn" aria-label="复制表格为JSON"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><table>'
+  ).replace(
+    /<\/table>/g,
+    '</table></div>'
+  )
+}
+
+/**
  * Composable for markdown parsing
  */
 export function useMarkdown() {
@@ -211,7 +326,8 @@ export function useMarkdown() {
       return ''
     }
     const md = getMarkdownIt()
-    return md.render(content)
+    const html = md.render(content)
+    return wrapTables(html)
   }
 
   /**

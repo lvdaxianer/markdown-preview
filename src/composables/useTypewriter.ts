@@ -11,19 +11,18 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const isTypewriterMode = ref(false)
 
 /**
- * Toggle typewriter mode
- */
-function toggleTypewriter() {
-  isTypewriterMode.value = !isTypewriterMode.value
-  applyTypewriterMode()
-}
-
-/**
  * Apply typewriter mode styles to document
  */
 function applyTypewriterMode() {
+  // Try to find the container, retry if not found (content may not be loaded yet)
   const container = document.querySelector('.markdown-renderer')
-  if (!container) return
+  if (!container) {
+    // Retry after a short delay if in typewriter mode
+    if (isTypewriterMode.value) {
+      setTimeout(applyTypewriterMode, 100)
+    }
+    return
+  }
 
   if (isTypewriterMode.value) {
     container.classList.add('typewriter-mode')
@@ -33,9 +32,23 @@ function applyTypewriterMode() {
 }
 
 /**
+ * Toggle typewriter mode
+ */
+function toggleTypewriter() {
+  isTypewriterMode.value = !isTypewriterMode.value
+  applyTypewriterMode()
+}
+
+/**
  * Handle keyboard shortcut (Ctrl+T)
  */
 function handleKeydown(event: KeyboardEvent) {
+  // Ignore if typing in an input
+  const target = event.target as HTMLElement
+  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+    return
+  }
+
   if ((event.ctrlKey || event.metaKey) && event.key === 't') {
     event.preventDefault()
     toggleTypewriter()
@@ -44,6 +57,8 @@ function handleKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
+  // Apply current state when mounting (in case content already loaded)
+  applyTypewriterMode()
 })
 
 onUnmounted(() => {

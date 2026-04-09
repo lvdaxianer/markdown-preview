@@ -56,8 +56,8 @@ defineExpose({
     <!-- Sun icon (shown in dark mode) -->
     <svg
       v-if="isDark"
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -78,8 +78,8 @@ defineExpose({
     <!-- Moon icon (shown in light mode) -->
     <svg
       v-else
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -89,45 +89,31 @@ defineExpose({
     >
       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
     </svg>
+    <span class="btn-label">{{ isDark ? '浅色' : '深色' }}</span>
   </button>
 </template>
 
 <style scoped>
 .theme-toggle {
-  position: fixed;
-  top: 1.5rem;
-  right: 1.5rem;
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background-color: var(--container-bg);
-  border: 1px solid var(--nav-border);
-  border-radius: 10px;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
   color: var(--nav-text);
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 100;
-  animation: slideIn 0.3s ease-out;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .theme-toggle:hover {
   background-color: var(--nav-link-hover-bg);
   color: var(--nav-link-hover-text);
-  transform: scale(1.05);
+}
+
+.btn-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 </style>

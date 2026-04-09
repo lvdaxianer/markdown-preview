@@ -19,12 +19,10 @@ const { isTypewriterMode, toggleTypewriter } = useTypewriter()
     :class="{ active: isTypewriterMode }"
     @click="toggleTypewriter"
     :title="isTypewriterMode ? '退出专注模式' : '专注模式'"
-    :aria-pressed="isTypewriterMode"
-    aria-label="切换专注模式"
   >
     <svg
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -42,28 +40,22 @@ const { isTypewriterMode, toggleTypewriter } = useTypewriter()
       <line x1="3" y1="18" x2="7" y2="18"></line>
       <line x1="17" y1="18" x2="21" y2="18"></line>
     </svg>
+    <span class="btn-label">专注</span>
   </button>
 </template>
 
 <style scoped>
 .typewriter-toggle {
-  position: fixed;
-  top: 1.5rem;
-  right: calc(1.5rem + 144px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background-color: var(--container-bg);
-  border: 1px solid var(--nav-border);
-  border-radius: 10px;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
   color: var(--nav-text);
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 100;
 }
 
 .typewriter-toggle:hover {
@@ -74,7 +66,11 @@ const { isTypewriterMode, toggleTypewriter } = useTypewriter()
 .typewriter-toggle.active {
   background-color: var(--nav-link-active-bg);
   color: var(--nav-link-active-text);
-  border-color: var(--nav-accent);
+}
+
+.btn-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 /* Hide on mobile */

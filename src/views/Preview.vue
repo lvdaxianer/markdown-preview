@@ -8,24 +8,24 @@
  * @date 2026-04-09
  */
 
-import { computed, watch } from 'vue'
+import { computed, watch, ref, onMounted, onUnmounted } from 'vue'
 import { useDocument } from '@/business/composables/useDocument'
 import { useMarkdown } from '@/core/composables/useMarkdown'
 import { useSearch } from '@/composables/useSearch'
+import { useTypewriter } from '@/composables/useTypewriter'
+import { useReadingPosition } from '@/composables/useReadingPosition'
 import MarkdownRenderer from '@/core/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import SkeletonScreen from '@/components/SkeletonScreen.vue'
 import TocNav from '@/components/TocNav.vue'
 import FontControls from '@/components/FontControls.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import Toolbar from '@/components/Toolbar.vue'
 import SearchHighlight from '@/components/SearchHighlight.vue'
-import FullscreenToggle from '@/components/FullscreenToggle.vue'
 import BackToTop from '@/components/BackToTop.vue'
-import KeyboardHelp from '@/components/KeyboardHelp.vue'
 import ReadingProgress from '@/components/ReadingProgress.vue'
 import CopyMarkdownBtn from '@/components/CopyMarkdownBtn.vue'
-import TypewriterToggle from '@/components/TypewriterToggle.vue'
 import TouchGestures from '@/components/TouchGestures.vue'
+import ImageZoom from '@/components/ImageZoom.vue'
 
 // Document state
 const { state, isLoading, isSuccess, isEmpty, isError } = useDocument()
@@ -45,6 +45,15 @@ const {
   nextMatch,
   prevMatch
 } = useSearch()
+
+// Typewriter mode
+const { isTypewriterMode, applyTypewriterMode } = useTypewriter()
+
+// Reading position memory
+const { setup: setupReadingPosition, cleanup: cleanupReadingPosition } = useReadingPosition()
+
+// Container ref for scroll tracking
+const articleRef = ref<HTMLElement | null>(null)
 
 // Parsed HTML content
 const renderedContent = computed(() => {
@@ -69,15 +78,31 @@ watch(renderedContent, () => {
   if (searchQuery.value) {
     highlightMatches()
   }
+  // Re-apply typewriter mode when content changes
+  if (isTypewriterMode.value) {
+    setTimeout(applyTypewriterMode, 100)
+  }
+})
+
+// Set up reading position tracking when success
+onMounted(() => {
+  if (articleRef.value) {
+    setupReadingPosition(articleRef.value)
+  }
+})
+
+// Clean up reading position tracking
+onUnmounted(() => {
+  if (articleRef.value) {
+    cleanupReadingPosition(articleRef.value)
+  }
 })
 </script>
 
 <template>
   <div class="preview-wrapper">
     <ReadingProgress />
-    <ThemeToggle />
-    <FullscreenToggle />
-    <TypewriterToggle />
+    <Toolbar />
     <TouchGestures />
 
     <!-- Loading State -->
@@ -89,7 +114,7 @@ watch(renderedContent, () => {
     <div v-else-if="isSuccess" class="preview-layout" :class="{ 'fullscreen-mode': false }">
       <TocNav :html="renderedContent" />
       <div class="preview-container">
-        <article class="markdown-article">
+        <article ref="articleRef" class="markdown-article">
           <MarkdownRenderer :html="renderedContent" />
         </article>
       </div>
@@ -119,7 +144,7 @@ watch(renderedContent, () => {
     />
 
     <!-- Search Hint -->
-    <div v-if="isSuccess && !isSearchOpen" class="search-hint-bar" @click="openSearch">
+    <div v-if="isSuccess && !isSearchOpen" class="search-hint-bar" @click="openSearch" title="搜索文档 (Ctrl+F)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -134,8 +159,8 @@ watch(renderedContent, () => {
     <!-- Copy Markdown Button -->
     <CopyMarkdownBtn v-if="isSuccess && state.content" :content="state.content" />
 
-    <!-- Keyboard Help -->
-    <KeyboardHelp />
+    <!-- Image Zoom -->
+    <ImageZoom />
   </div>
 </template>
 

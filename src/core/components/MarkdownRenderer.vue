@@ -9,6 +9,7 @@
  */
 
 import { useCopyCode } from '@/core/composables/useCopyCode'
+import { useCopyTable } from '@/core/composables/useCopyTable'
 import { useCodeLanguageSwitch } from '@/composables/useCodeLanguageSwitch'
 
 defineProps<{
@@ -18,6 +19,9 @@ defineProps<{
 
 // Initialize copy code functionality
 useCopyCode()
+
+// Initialize table copy functionality
+useCopyTable()
 
 // Initialize language switch functionality
 useCodeLanguageSwitch()

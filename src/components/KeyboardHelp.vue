@@ -58,11 +58,11 @@ function isInputFocused(): boolean {
 // Keyboard shortcuts data
 const shortcuts = [
   { keys: ['Ctrl', 'F'], description: '搜索文档' },
-  { keys: ['Ctrl', '?'], description: '显示快捷键' },
+  { keys: ['Ctrl', 'T'], description: '切换专注模式' },
   { keys: ['Esc'], description: '关闭弹窗/退出全屏' },
   { keys: ['Enter'], description: '下一个搜索结果' },
   { keys: ['Shift', 'Enter'], description: '上一个搜索结果' },
-  { keys: ['F11'], description: '切换全屏' }
+  { keys: ['?'], description: '显示快捷键' }
 ]
 
 onMounted(() => {
@@ -79,11 +79,10 @@ onUnmounted(() => {
     class="keyboard-help-btn"
     @click="toggle"
     title="快捷键 (?)"
-    aria-label="显示快捷键帮助"
   >
     <svg
-      width="18"
-      height="18"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -100,6 +99,7 @@ onUnmounted(() => {
       <path d="M18 12h.01"></path>
       <path d="M8 16h8"></path>
     </svg>
+    <span class="btn-label">快捷键</span>
   </button>
 
   <Teleport to="body">
@@ -142,28 +142,26 @@ onUnmounted(() => {
 
 <style scoped>
 .keyboard-help-btn {
-  position: fixed;
-  top: 1.5rem;
-  right: calc(1.5rem + 96px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background-color: var(--container-bg);
-  border: 1px solid var(--nav-border);
-  border-radius: 10px;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
   color: var(--nav-text);
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 100;
 }
 
 .keyboard-help-btn:hover {
   background-color: var(--nav-link-hover-bg);
   color: var(--nav-link-hover-text);
+}
+
+.btn-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .keyboard-help-overlay {
@@ -304,12 +302,9 @@ onUnmounted(() => {
   opacity: 0;
 }
 
-/* Responsive */
+/* Hide on mobile */
 @media (max-width: 768px) {
   .keyboard-help-btn {
-    top: auto;
-    bottom: 5rem;
-    right: 1rem;
     display: none;
   }
 }

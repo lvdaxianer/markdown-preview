@@ -2,19 +2,21 @@
 
 A Vue 3 + TypeScript markdown preview application with PWA support, offline caching, and rich features.
 
-## Features
+## Core Features
 
-- **Markdown Rendering** - Parse and render markdown with syntax highlighting
-- **Code Block Features** - Copy button, language label, language switch dropdown, line numbers
-- **Table Features** - Copy table as JSON
-- **Image Zoom** - Click image to view full screen
-- **Offline Support** - IndexedDB caching for documents
-- **Reading Position Memory** - Auto restore scroll position when returning
-- **Theme Toggle** - Light/Dark mode
-- **Fullscreen Mode** - Distraction-free reading
-- **Typewriter Mode** - Focus on current line
-- **Search** - Ctrl+F to search within document
-- **Responsive** - Adapts to different screen sizes
+| Feature | Description |
+|---------|-------------|
+| **Markdown Rendering** | Parse and render markdown with syntax highlighting |
+| **Code Block Enhancements** | Copy button, language label, language switch dropdown, line numbers |
+| **Table Enhancements** | Copy table as JSON |
+| **Image Zoom** | Click image to view fullscreen |
+| **Offline Support** | IndexedDB caching for offline document access |
+| **Reading Position Memory** | Auto restore scroll position when returning |
+| **Theme Toggle** | Light/Dark mode |
+| **Fullscreen Mode** | Distraction-free reading |
+| **Typewriter Mode** | Focus on current line |
+| **Search** | Ctrl+F to search within document |
+| **Responsive Design** | Adapts to different screen sizes |
 
 ## Quick Start
 
@@ -44,7 +46,9 @@ Example:
 http://localhost:5173/?u=document.md&token=your_token_here
 ```
 
-## Project Structure
+## Architecture: Core / Business Separation
+
+The project follows a **Core/Business** separation pattern:
 
 ```
 src/
@@ -61,35 +65,14 @@ src/
 │   ├── composables/
 │   │   └── useDocument.ts      # Document fetching & state
 │   └── services/
-│       ├── api.ts              # API calls
+│       ├── api.ts              # API calls ← MODIFY THIS FOR YOUR API
 │       └── cache.ts            # IndexedDB caching
 │
 ├── components/               # UI Components
-│   ├── Toolbar.vue            # Right-side toolbar
-│   ├── ThemeToggle.vue         # Theme switcher
-│   ├── FullscreenToggle.vue   # Fullscreen toggle
-│   ├── TypewriterToggle.vue   # Typewriter mode
-│   ├── KeyboardHelp.vue       # Shortcuts help
-│   ├── ImageZoom.vue          # Image fullscreen viewer
-│   ├── BackToTop.vue           # Back to top button
-│   ├── SearchHighlight.vue    # Search modal
-│   ├── EmptyState.vue          # Empty/error states
-│   └── SkeletonScreen.vue     # Loading skeleton
-│
-├── composables/              # Shared composables
-│   ├── useSearch.ts           # Search functionality
-│   ├── useTypewriter.ts       # Typewriter mode
-│   └── useReadingPosition.ts  # Position memory
-│
+│   └── ...
 └── styles/
     └── markdown.css           # Markdown content styles
 ```
-
-## Architecture
-
-### Core / Business Separation
-
-The project follows a **Core/Business** separation pattern:
 
 - **`src/core/`** - Pure markdown rendering, no business logic
   - Can be extracted and reused independently
@@ -99,106 +82,100 @@ The project follows a **Core/Business** separation pattern:
   - API calls, caching, document state management
   - Depends on core, not vice versa
 
-This ensures **markdown rendering can be reused** without coupling to specific business logic.
+---
 
-## Integration Guide
+## Customization Guide
 
-### Option 1: Use the Complete Application
+### Modifying the API to Fetch Markdown
 
-Simply deploy the built application and configure your API:
+To integrate with your own API, modify **`src/business/services/api.ts`**.
 
+#### 1. API Endpoint Configuration
+
+```typescript
+// Find this line and change to your API base URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
+```
+
+Or set environment variable:
 ```env
 VITE_API_BASE_URL=https://your-api.com/endpoint
 ```
 
-### Option 2: Extract Core Module
-
-To use markdown rendering in another Vue 3 project:
-
-**1. Copy the core module:**
-```
-src/core/
-├── components/MarkdownRenderer.vue
-├── composables/useMarkdown.ts
-├── composables/useCopyCode.ts
-└── types/markdown.ts
-```
-
-**2. Install dependencies:**
-```bash
-pnpm add markdown-it highlight.js
-```
-
-**3. Use in your Vue component:**
-
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import MarkdownRenderer from './MarkdownRenderer.vue'
-import { useMarkdown } from './composables/useMarkdown'
-
-const { parse } = useMarkdown()
-const htmlContent = ref('')
-
-function renderMarkdown(markdown: string) {
-  htmlContent.value = parse(markdown)
-}
-</script>
-
-<template>
-  <MarkdownRenderer :html="htmlContent" />
-</template>
-```
-
-**4. Add styles:**
-```css
-@import './core/styles/markdown.css';
-```
-
-### Option 3: Use as a Library
-
-Create a standalone build of the core module:
+#### 2. Request URL Building
 
 ```typescript
-// markdown-core.ts
-import MarkdownIt from 'markdown-it'
-import hljs from 'highlight.js'
+// Modify this function to match your API URL structure
+function buildRequestUrl(fileName: string): string {
+  // Current: GET /endpoint?fileName=xxx
+  return `${API_BASE_URL}?fileName=${encodeURIComponent(fileName)}`
+}
+```
 
-export function createMarkdownParser() {
-  return new MarkdownIt({
-    html: true,
-    linkify: true,
-    typographer: true,
-    highlight: function(str, lang) {
-      // Your highlight implementation
-    }
+#### 3. Request Headers
+
+```typescript
+// Modify headers in executeFetch function
+async function executeFetch(url: string, token: string): Promise<Response> {
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,  // Change this if needed
+      // Add your custom headers here
+    },
+    signal: controller.signal
   })
 }
 ```
 
-## Customization
+#### 4. Response Format
 
-### Adding New Code Language Support
-
-Edit `src/core/composables/useMarkdown.ts`:
+The app expects this response format:
 
 ```typescript
-// Add to supportedLanguages array
-const supportedLanguages = [
-  // ... existing languages
-  'rust',    // Add new language
-  'kotlin'   // Another language
-]
-
-// Add language detection in detectLanguage function
-if (trimmed.includes('fn ') && trimmed.includes('->')) {
-  return 'rust'
+interface ApiResponse {
+  success: boolean   // Whether the request succeeded
+  code: number       // HTTP status or custom code
+  message: string    // Error message if failed
+  data: string | null  // Markdown content as string
 }
+```
+
+If your API returns a different format, modify `handleApiSuccess` function:
+
+```typescript
+async function handleApiSuccess(
+  result: ApiResponse,
+  fileName: string,
+  useCache: boolean
+): Promise<ApiResponse> {
+  // If your API uses different field names, map them here
+  // e.g., if your API returns { status: true, content: "...", error: "" }
+  // Convert to: { success: status, data: content, message: error }
+}
+```
+
+#### 5. Cache Key (Optional)
+
+Documents are cached using `fileName` as the key. If you need a different cache strategy, modify `getCachedDocument` and `setCachedDocument` in `cache.ts`.
+
+### Customizing Markdown Rendering
+
+To add new language support in syntax highlighting:
+
+```typescript
+// src/core/composables/useMarkdown.ts
+const supportedLanguages = [
+  'javascript', 'typescript', 'python', 'java', 'go',
+  'json', 'html', 'css', 'sql', 'bash', 'ruby',
+  'powershell', 'yaml', 'markdown', 'xml', 'rust'  // Add your language
+]
 ```
 
 ### Custom CSS Variables
 
-Edit `src/styles/markdown.css` to customize colors:
+Edit `src/styles/markdown.css`:
 
 ```css
 :root {
@@ -209,14 +186,6 @@ Edit `src/styles/markdown.css` to customize colors:
   --mr-code-bg: #f3f4f6;
   --mr-code-block-bg: #1f2937;
 }
-```
-
-### Changing API Endpoint
-
-Edit `vite.config.ts` or set environment variable:
-
-```env
-VITE_API_BASE_URL=https://your-domain.com/api/doc/get
 ```
 
 ## Keyboard Shortcuts

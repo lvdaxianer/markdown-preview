@@ -38,9 +38,17 @@ pnpm preview
 
 ---
 
-## 业务定制
+## 核心目标
 
-本应用采用 **Core / Business** 分离架构，核心渲染逻辑与业务逻辑解耦，便于灵活定制。
+**获取 Markdown 内容 → 交给渲染器渲染**
+
+本应用采用 **Core / Business** 分离架构：
+- **Core 层**：纯 Markdown 渲染，不涉及业务逻辑
+- **Business 层**：负责获取 Markdown 内容，可自由定制
+
+---
+
+## 业务定制
 
 ### URL 参数
 
@@ -54,27 +62,31 @@ pnpm preview
 http://localhost:5173/?u=接口文档.md&token=your_token_here
 ```
 
-### 修改 API 接口
+### 可定制文件
 
-本应用支持对接自有接口，只需修改 **`src/business/services/api.ts`** 文件即可。
+获取 Markdown 内容只需修改以下文件：
+
+| 文件 | 职责 | 说明 |
+|------|------|------|
+| **`src/business/services/api.ts`** | API 调用 | 获取 Markdown 内容的核心文件 |
+| **`src/business/services/cache.ts`** | 缓存策略 | 文档缓存逻辑（可选） |
+| **`src/business/composables/useDocument.ts`** | 状态管理 | 文档加载状态管理 |
+
+### 修改 API 接口
 
 #### 1. API 端点配置
 
 ```typescript
+// src/business/services/api.ts
 // 修改为你的 API 地址
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
-```
-
-或设置环境变量：
-```env
-VITE_API_BASE_URL=https://your-api.com/endpoint
 ```
 
 #### 2. 请求 URL 构建
 
 ```typescript
-// 根据你的 API 修改 URL 构建方式
 function buildRequestUrl(fileName: string): string {
+  // 根据你的 API 修改 URL 构建方式
   // 当前实现: GET /endpoint?fileName=xxx
   return `${API_BASE_URL}?fileName=${encodeURIComponent(fileName)}`
 }
@@ -83,7 +95,6 @@ function buildRequestUrl(fileName: string): string {
 #### 3. 请求头配置
 
 ```typescript
-// 在 executeFetch 函数中修改请求头
 async function executeFetch(url: string, token: string): Promise<Response> {
   const response = await fetch(url, {
     method: 'GET',
@@ -105,28 +116,16 @@ async function executeFetch(url: string, token: string): Promise<Response> {
 interface ApiResponse {
   success: boolean   // 请求是否成功
   code: number       // HTTP 状态码或自定义码
-  message: string    // 错误信息（失败时）
+  message: string   // 错误信息（失败时）
   data: string | null // Markdown 内容字符串
 }
 ```
 
-如果你的 API 返回格式不同，修改 `handleApiSuccess` 函数：
-
-```typescript
-async function handleApiSuccess(
-  result: ApiResponse,
-  fileName: string,
-  useCache: boolean
-): Promise<ApiResponse> {
-  // 如果你的 API 使用不同字段名，在此进行转换
-  // 例如: { status: true, content: "...", error: "" }
-  // 转换为: { success: status, data: content, message: error }
-}
-```
+如果你的 API 返回格式不同，修改 `handleApiSuccess` 函数进行转换。
 
 ### 缓存策略（可选）
 
-文档缓存使用 `fileName` 作为唯一标识。如需更改缓存策略，修改 `src/business/services/cache.ts`。
+文档缓存使用 `fileName` 作为唯一标识。如需更改，修改 `src/business/services/cache.ts`。
 
 ---
 
@@ -136,24 +135,23 @@ async function handleApiSuccess(
 src/
 ├── core/                    # Markdown 渲染核心（与业务无关）
 │   ├── components/
-│   │   └── MarkdownRenderer.vue  # 核心渲染组件
+│   │   └── MarkdownRenderer.vue  # 渲染组件
 │   ├── composables/
 │   │   ├── useMarkdown.ts       # Markdown 解析
 │   │   └── useCopyCode.ts       # 代码复制功能
 │   └── types/
-│       └── markdown.ts           # 核心类型定义
+│       └── markdown.ts           # 类型定义
 │
-├── business/                 # 业务逻辑层
+├── business/                 # 业务逻辑层（可定制）
 │   ├── composables/
-│   │   └── useDocument.ts      # 文档获取与状态管理
+│   │   └── useDocument.ts      # 文档状态管理
 │   └── services/
-│       ├── api.ts              # API 调用
-│       └── cache.ts            # IndexedDB 缓存
+│       ├── api.ts              # API 调用 ← 主要定制文件
+│       └── cache.ts            # 缓存策略
 │
 ├── components/               # UI 组件
-│   └── ...
 └── styles/
-    └── markdown.css           # Markdown 内容样式
+    └── markdown.css           # Markdown 样式
 ```
 
 ## 键盘快捷键

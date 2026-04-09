@@ -38,9 +38,17 @@ pnpm preview
 
 ---
 
-## Business Customization
+## Core Goal
 
-This application uses a **Core / Business** separation architecture, decoupling core rendering logic from business logic for flexible customization.
+**Fetch Markdown Content → Render with Renderer**
+
+This app uses **Core / Business** separation architecture:
+- **Core Layer**: Pure markdown rendering, no business logic
+- **Business Layer**: Responsible for fetching markdown content, freely customizable
+
+---
+
+## Business Customization
 
 ### URL Parameters
 
@@ -54,27 +62,31 @@ Example:
 http://localhost:5173/?u=document.md&token=your_token_here
 ```
 
-### Customizing the API
+### Customizable Files
 
-This app supports custom API integration by modifying **`src/business/services/api.ts`**.
+To fetch markdown content, only modify these files:
+
+| File | Responsibility | Description |
+|------|----------------|-------------|
+| **`src/business/services/api.ts`** | API calls | Core file for fetching markdown |
+| **`src/business/services/cache.ts`** | Cache strategy | Document caching (optional) |
+| **`src/business/composables/useDocument.ts`** | State management | Document loading state |
+
+### Customizing the API
 
 #### 1. API Endpoint Configuration
 
 ```typescript
+// src/business/services/api.ts
 // Change to your API base URL
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
-```
-
-Or set environment variable:
-```env
-VITE_API_BASE_URL=https://your-api.com/endpoint
 ```
 
 #### 2. Request URL Building
 
 ```typescript
-// Modify to match your API URL structure
 function buildRequestUrl(fileName: string): string {
+  // Modify to match your API URL structure
   // Current: GET /endpoint?fileName=xxx
   return `${API_BASE_URL}?fileName=${encodeURIComponent(fileName)}`
 }
@@ -83,7 +95,6 @@ function buildRequestUrl(fileName: string): string {
 #### 3. Request Headers
 
 ```typescript
-// Modify headers in executeFetch function
 async function executeFetch(url: string, token: string): Promise<Response> {
   const response = await fetch(url, {
     method: 'GET',
@@ -110,23 +121,11 @@ interface ApiResponse {
 }
 ```
 
-If your API returns a different format, modify `handleApiSuccess` function:
-
-```typescript
-async function handleApiSuccess(
-  result: ApiResponse,
-  fileName: string,
-  useCache: boolean
-): Promise<ApiResponse> {
-  // Map your API fields to expected format
-  // e.g., { status: true, content: "...", error: "" }
-  // To: { success: status, data: content, message: error }
-}
-```
+If your API returns a different format, modify `handleApiSuccess` function to convert it.
 
 ### Cache Strategy (Optional)
 
-Documents are cached using `fileName` as the key. To change cache strategy, modify `src/business/services/cache.ts`.
+Documents are cached using `fileName` as the key. To change, modify `src/business/services/cache.ts`.
 
 ---
 
@@ -136,24 +135,23 @@ Documents are cached using `fileName` as the key. To change cache strategy, modi
 src/
 ├── core/                    # Markdown rendering core (business-agnostic)
 │   ├── components/
-│   │   └── MarkdownRenderer.vue  # Main renderer component
+│   │   └── MarkdownRenderer.vue  # Renderer component
 │   ├── composables/
 │   │   ├── useMarkdown.ts       # Markdown parsing
 │   │   └── useCopyCode.ts       # Code copy functionality
 │   └── types/
-│       └── markdown.ts         # Core types
+│       └── markdown.ts           # Type definitions
 │
-├── business/                 # Business logic layer
+├── business/                 # Business logic layer (customizable)
 │   ├── composables/
-│   │   └── useDocument.ts      # Document fetching & state
+│   │   └── useDocument.ts      # Document state management
 │   └── services/
-│       ├── api.ts              # API calls
-│       └── cache.ts            # IndexedDB caching
+│       ├── api.ts              # API calls ← Main customization file
+│       └── cache.ts            # Cache strategy
 │
 ├── components/               # UI Components
-│   └── ...
 └── styles/
-    └── markdown.css           # Markdown content styles
+    └── markdown.css           # Markdown styles
 ```
 
 ## Keyboard Shortcuts

@@ -8,7 +8,8 @@
  * @date 2026-04-09
  */
 
-import { useCopyCode } from '@/composables/useCopyCode'
+import { useCopyCode } from '@/core/composables/useCopyCode'
+import { useCodeLanguageSwitch } from '@/composables/useCodeLanguageSwitch'
 
 defineProps<{
   /** HTML content to render */
@@ -17,6 +18,9 @@ defineProps<{
 
 // Initialize copy code functionality
 useCopyCode()
+
+// Initialize language switch functionality
+useCodeLanguageSwitch()
 </script>
 
 <template>

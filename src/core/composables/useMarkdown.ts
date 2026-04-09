@@ -8,7 +8,7 @@
 import { computed } from 'vue'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
-import type { MarkdownConfig } from '@/types'
+import type { MarkdownConfig } from '../types/markdown'
 
 /**
  * Default markdown-it configuration
@@ -151,14 +151,14 @@ function createMarkdownIt(config: Partial<MarkdownConfig> = {}): MarkdownIt {
             language: detectedLang,
             ignoreIllegals: true
           }).value
-          return `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(str)}"><button class="copy-btn" aria-label="复制代码"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><pre class="hljs code-block"><code>${highlighted}</code></pre></pre>`
+          return `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(str)}"><button class="copy-btn" aria-label="复制代码"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><button class="lang-switch-btn" aria-label="切换语言"><span class="lang-switch-label">${detectedLang}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div class="lang-switch-dropdown"></div><pre class="hljs code-block"><code>${highlighted}</code></pre></pre>`
         } catch (_e) {
           // Fall through to default
         }
       }
 
       // Default rendering without highlighting
-      const defaultCode = `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(str)}"><button class="copy-btn" aria-label="复制代码"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><pre class="hljs code-block"><code>${escapeHtml(str)}</code></pre></pre>`
+      const defaultCode = `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(str)}"><button class="copy-btn" aria-label="复制代码"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><button class="lang-switch-btn" aria-label="切换语言"><span class="lang-switch-label">${detectedLang}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div class="lang-switch-dropdown"></div><pre class="hljs code-block"><code>${escapeHtml(str)}</code></pre></pre>`
       return defaultCode
     }
   })

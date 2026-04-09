@@ -7,7 +7,7 @@
 
 import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { fetchDocument } from '@/services/api'
+import { fetchDocument } from '@/business/services/api'
 import type { PreviewState } from '@/types'
 
 /**

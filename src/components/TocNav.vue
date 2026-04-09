@@ -205,6 +205,20 @@ onUnmounted(() => {
 
 <template>
   <nav class="toc-nav" aria-label="Table of contents">
+    <!-- Logo -->
+    <div class="toc-logo">
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 32 32"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <rect width="32" height="32" rx="4" fill="#3b82f6"/>
+        <text x="16" y="22" font-family="Arial" font-size="18" font-weight="bold" fill="white" text-anchor="middle">M</text>
+      </svg>
+      <span class="logo-text">MD Preview</span>
+    </div>
+
     <div class="toc-header">
       <svg
         width="16"
@@ -276,6 +290,27 @@ onUnmounted(() => {
     opacity: 1;
     transform: translateX(0);
   }
+}
+
+/* Logo styles */
+.toc-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--nav-border);
+}
+
+.toc-logo svg {
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--page-text);
+  letter-spacing: -0.02em;
 }
 
 .toc-header {

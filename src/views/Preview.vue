@@ -9,10 +9,10 @@
  */
 
 import { computed, watch } from 'vue'
-import { useDocument } from '@/composables/useDocument'
-import { useMarkdown } from '@/composables/useMarkdown'
+import { useDocument } from '@/business/composables/useDocument'
+import { useMarkdown } from '@/core/composables/useMarkdown'
 import { useSearch } from '@/composables/useSearch'
-import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
+import MarkdownRenderer from '@/core/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import SkeletonScreen from '@/components/SkeletonScreen.vue'
 import TocNav from '@/components/TocNav.vue'
@@ -20,6 +20,12 @@ import FontControls from '@/components/FontControls.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import SearchHighlight from '@/components/SearchHighlight.vue'
 import FullscreenToggle from '@/components/FullscreenToggle.vue'
+import BackToTop from '@/components/BackToTop.vue'
+import KeyboardHelp from '@/components/KeyboardHelp.vue'
+import ReadingProgress from '@/components/ReadingProgress.vue'
+import CopyMarkdownBtn from '@/components/CopyMarkdownBtn.vue'
+import TypewriterToggle from '@/components/TypewriterToggle.vue'
+import TouchGestures from '@/components/TouchGestures.vue'
 
 // Document state
 const { state, isLoading, isSuccess, isEmpty, isError } = useDocument()
@@ -68,8 +74,11 @@ watch(renderedContent, () => {
 
 <template>
   <div class="preview-wrapper">
+    <ReadingProgress />
     <ThemeToggle />
     <FullscreenToggle />
+    <TypewriterToggle />
+    <TouchGestures />
 
     <!-- Loading State -->
     <div v-if="isLoading" class="preview-loading">
@@ -118,6 +127,15 @@ watch(renderedContent, () => {
       <span>搜索</span>
       <kbd>Ctrl+F</kbd>
     </div>
+
+    <!-- Back to Top -->
+    <BackToTop />
+
+    <!-- Copy Markdown Button -->
+    <CopyMarkdownBtn v-if="isSuccess && state.content" :content="state.content" />
+
+    <!-- Keyboard Help -->
+    <KeyboardHelp />
   </div>
 </template>
 

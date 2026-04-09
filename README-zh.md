@@ -2,7 +2,9 @@
 
 基于 Vue 3 + TypeScript + Vite 的 Markdown 文档预览应用，支持 PWA、离线缓存等功能。
 
-## 核心功能
+![Markdown Preview](https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-04-09%2FMiniMax-M2.7-highspeed%2F2004458248677105821%2Fda82def1cbeba48fc193fc5d1925a318086a0508b169af735d3b87f96687189d..png?Expires=1775810540&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=tswlQXK0an%2FFhjW0jmCIz7E4gP8%3D)
+
+## 功能特性
 
 | 功能 | 描述 |
 |------|------|
@@ -34,7 +36,13 @@ pnpm build
 pnpm preview
 ```
 
-## URL 参数
+---
+
+## 业务定制
+
+本应用采用 **Core / Business** 分离架构，核心渲染逻辑与业务逻辑解耦，便于灵活定制。
+
+### URL 参数
 
 | 参数 | 必填 | 描述 |
 |------|------|------|
@@ -46,51 +54,9 @@ pnpm preview
 http://localhost:5173/?u=接口文档.md&token=your_token_here
 ```
 
-## 架构设计：Core / Business 分离
+### 修改 API 接口
 
-项目采用 **Core/Business** 分离模式：
-
-```
-src/
-├── core/                    # Markdown 渲染核心（与业务无关）
-│   ├── components/
-│   │   └── MarkdownRenderer.vue  # 核心渲染组件
-│   ├── composables/
-│   │   ├── useMarkdown.ts       # Markdown 解析
-│   │   └── useCopyCode.ts       # 代码复制功能
-│   └── types/
-│       └── markdown.ts           # 核心类型定义
-│
-├── business/                 # 业务逻辑层
-│   ├── composables/
-│   │   └── useDocument.ts      # 文档获取与状态管理
-│   └── services/
-│       ├── api.ts              # API 调用 ← 修改此文件适配你的接口
-│       └── cache.ts            # IndexedDB 缓存
-│
-├── components/               # UI 组件
-│   └── ...
-└── styles/
-    └── markdown.css           # Markdown 内容样式
-```
-
-- **`src/core/`** - 纯 Markdown 渲染层，无业务逻辑
-  - 可独立提取和复用
-  - 仅包含 Markdown 解析、语法高亮、复制功能
-
-- **`src/business/`** - 业务逻辑层
-  - API 调用、缓存、文档状态管理
-  - 依赖 core 层，反之不依赖
-
-这种架构确保 **Markdown 渲染逻辑可以被复用**，不与具体业务耦合。
-
----
-
-## 接入指南
-
-### 如何修改 API 以获取 Markdown
-
-集成自己的 API，只需修改 **`src/business/services/api.ts`** 文件。
+本应用支持对接自有接口，只需修改 **`src/business/services/api.ts`** 文件即可。
 
 #### 1. API 端点配置
 
@@ -138,8 +104,8 @@ async function executeFetch(url: string, token: string): Promise<Response> {
 ```typescript
 interface ApiResponse {
   success: boolean   // 请求是否成功
-  code: number        // HTTP 状态码或自定义码
-  message: string     // 错误信息（失败时）
+  code: number       // HTTP 状态码或自定义码
+  message: string    // 错误信息（失败时）
   data: string | null // Markdown 内容字符串
 }
 ```
@@ -158,39 +124,39 @@ async function handleApiSuccess(
 }
 ```
 
-#### 5. 缓存策略（可选）
+### 缓存策略（可选）
 
-文档缓存使用 `fileName` 作为唯一标识。如需更改缓存策略，修改 `cache.ts` 中的 `getCachedDocument` 和 `setCachedDocument` 函数。
+文档缓存使用 `fileName` 作为唯一标识。如需更改缓存策略，修改 `src/business/services/cache.ts`。
 
-### 自定义 Markdown 渲染
+---
 
-添加新的代码语言支持：
+## 项目结构
 
-```typescript
-// src/core/composables/useMarkdown.ts
-const supportedLanguages = [
-  'javascript', 'typescript', 'python', 'java', 'go',
-  'json', 'html', 'css', 'sql', 'bash', 'ruby',
-  'powershell', 'yaml', 'markdown', 'xml', 'rust'  // 添加新语言
-]
+```
+src/
+├── core/                    # Markdown 渲染核心（与业务无关）
+│   ├── components/
+│   │   └── MarkdownRenderer.vue  # 核心渲染组件
+│   ├── composables/
+│   │   ├── useMarkdown.ts       # Markdown 解析
+│   │   └── useCopyCode.ts       # 代码复制功能
+│   └── types/
+│       └── markdown.ts           # 核心类型定义
+│
+├── business/                 # 业务逻辑层
+│   ├── composables/
+│   │   └── useDocument.ts      # 文档获取与状态管理
+│   └── services/
+│       ├── api.ts              # API 调用
+│       └── cache.ts            # IndexedDB 缓存
+│
+├── components/               # UI 组件
+│   └── ...
+└── styles/
+    └── markdown.css           # Markdown 内容样式
 ```
 
-### 自定义 CSS 变量
-
-编辑 `src/styles/markdown.css` 修改颜色主题：
-
-```css
-:root {
-  --mr-bg: #fafbfc;           /* 背景色 */
-  --mr-text: #374151;           /* 文本色 */
-  --mr-heading: #111827;       /* 标题色 */
-  --mr-link: #2563eb;          /* 链接色 */
-  --mr-code-bg: #f3f4f6;       /* 内联代码背景 */
-  --mr-code-block-bg: #1f2937; /* 代码块背景 */
-}
-```
-
-## 快捷键
+## 键盘快捷键
 
 | 快捷键 | 功能 |
 |--------|------|

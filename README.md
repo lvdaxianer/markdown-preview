@@ -2,7 +2,9 @@
 
 A Vue 3 + TypeScript markdown preview application with PWA support, offline caching, and rich features.
 
-## Core Features
+![Markdown Preview](https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-04-09%2FMiniMax-M2.7-highspeed%2F2004458248677105821%2Fda82def1cbeba48fc193fc5d1925a318086a0508b169af735d3b87f96687189d..png?Expires=1775810540&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=tswlQXK0an%2FFhjW0jmCIz7E4gP8%3D)
+
+## Features
 
 | Feature | Description |
 |---------|-------------|
@@ -34,7 +36,13 @@ pnpm build
 pnpm preview
 ```
 
-## URL Parameters
+---
+
+## Business Customization
+
+This application uses a **Core / Business** separation architecture, decoupling core rendering logic from business logic for flexible customization.
+
+### URL Parameters
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -46,54 +54,14 @@ Example:
 http://localhost:5173/?u=document.md&token=your_token_here
 ```
 
-## Architecture: Core / Business Separation
+### Customizing the API
 
-The project follows a **Core/Business** separation pattern:
-
-```
-src/
-├── core/                    # Markdown rendering core (business-agnostic)
-│   ├── components/
-│   │   └── MarkdownRenderer.vue  # Main renderer component
-│   ├── composables/
-│   │   ├── useMarkdown.ts       # Markdown parsing
-│   │   └── useCopyCode.ts       # Code copy functionality
-│   └── types/
-│       └── markdown.ts         # Core types
-│
-├── business/                 # Business logic layer
-│   ├── composables/
-│   │   └── useDocument.ts      # Document fetching & state
-│   └── services/
-│       ├── api.ts              # API calls ← MODIFY THIS FOR YOUR API
-│       └── cache.ts            # IndexedDB caching
-│
-├── components/               # UI Components
-│   └── ...
-└── styles/
-    └── markdown.css           # Markdown content styles
-```
-
-- **`src/core/`** - Pure markdown rendering, no business logic
-  - Can be extracted and reused independently
-  - Contains only markdown parsing, syntax highlighting, copy functionality
-
-- **`src/business/`** - Business logic layer
-  - API calls, caching, document state management
-  - Depends on core, not vice versa
-
----
-
-## Customization Guide
-
-### Modifying the API to Fetch Markdown
-
-To integrate with your own API, modify **`src/business/services/api.ts`**.
+This app supports custom API integration by modifying **`src/business/services/api.ts`**.
 
 #### 1. API Endpoint Configuration
 
 ```typescript
-// Find this line and change to your API base URL
+// Change to your API base URL
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 ```
 
@@ -105,7 +73,7 @@ VITE_API_BASE_URL=https://your-api.com/endpoint
 #### 2. Request URL Building
 
 ```typescript
-// Modify this function to match your API URL structure
+// Modify to match your API URL structure
 function buildRequestUrl(fileName: string): string {
   // Current: GET /endpoint?fileName=xxx
   return `${API_BASE_URL}?fileName=${encodeURIComponent(fileName)}`
@@ -121,7 +89,7 @@ async function executeFetch(url: string, token: string): Promise<Response> {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,  // Change this if needed
+      'Authorization': `Bearer ${token}`,  // Change as needed
       // Add your custom headers here
     },
     signal: controller.signal
@@ -129,7 +97,7 @@ async function executeFetch(url: string, token: string): Promise<Response> {
 }
 ```
 
-#### 4. Response Format
+#### 4. Response Format Adaptation
 
 The app expects this response format:
 
@@ -150,42 +118,42 @@ async function handleApiSuccess(
   fileName: string,
   useCache: boolean
 ): Promise<ApiResponse> {
-  // If your API uses different field names, map them here
-  // e.g., if your API returns { status: true, content: "...", error: "" }
-  // Convert to: { success: status, data: content, message: error }
+  // Map your API fields to expected format
+  // e.g., { status: true, content: "...", error: "" }
+  // To: { success: status, data: content, message: error }
 }
 ```
 
-#### 5. Cache Key (Optional)
+### Cache Strategy (Optional)
 
-Documents are cached using `fileName` as the key. If you need a different cache strategy, modify `getCachedDocument` and `setCachedDocument` in `cache.ts`.
+Documents are cached using `fileName` as the key. To change cache strategy, modify `src/business/services/cache.ts`.
 
-### Customizing Markdown Rendering
+---
 
-To add new language support in syntax highlighting:
+## Project Structure
 
-```typescript
-// src/core/composables/useMarkdown.ts
-const supportedLanguages = [
-  'javascript', 'typescript', 'python', 'java', 'go',
-  'json', 'html', 'css', 'sql', 'bash', 'ruby',
-  'powershell', 'yaml', 'markdown', 'xml', 'rust'  // Add your language
-]
 ```
-
-### Custom CSS Variables
-
-Edit `src/styles/markdown.css`:
-
-```css
-:root {
-  --mr-bg: #fafbfc;
-  --mr-text: #374151;
-  --mr-heading: #111827;
-  --mr-link: #2563eb;
-  --mr-code-bg: #f3f4f6;
-  --mr-code-block-bg: #1f2937;
-}
+src/
+├── core/                    # Markdown rendering core (business-agnostic)
+│   ├── components/
+│   │   └── MarkdownRenderer.vue  # Main renderer component
+│   ├── composables/
+│   │   ├── useMarkdown.ts       # Markdown parsing
+│   │   └── useCopyCode.ts       # Code copy functionality
+│   └── types/
+│       └── markdown.ts         # Core types
+│
+├── business/                 # Business logic layer
+│   ├── composables/
+│   │   └── useDocument.ts      # Document fetching & state
+│   └── services/
+│       ├── api.ts              # API calls
+│       └── cache.ts            # IndexedDB caching
+│
+├── components/               # UI Components
+│   └── ...
+└── styles/
+    └── markdown.css           # Markdown content styles
 ```
 
 ## Keyboard Shortcuts

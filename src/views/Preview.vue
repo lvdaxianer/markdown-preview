@@ -20,12 +20,17 @@ import SkeletonScreen from '@/components/SkeletonScreen.vue'
 import TocNav from '@/components/TocNav.vue'
 import FontControls from '@/components/FontControls.vue'
 import Toolbar from '@/components/Toolbar.vue'
+import MobileDrawer from '@/components/MobileDrawer.vue'
+import MobileToolbar from '@/components/MobileToolbar.vue'
 import SearchHighlight from '@/components/SearchHighlight.vue'
 import BackToTop from '@/components/BackToTop.vue'
 import ReadingProgress from '@/components/ReadingProgress.vue'
 import CopyMarkdownBtn from '@/components/CopyMarkdownBtn.vue'
 import TouchGestures from '@/components/TouchGestures.vue'
 import ImageZoom from '@/components/ImageZoom.vue'
+
+// Mobile drawer state
+const isMobileDrawerOpen = ref(false)
 
 // Document state
 const { state, isLoading, isSuccess, isEmpty, isError } = useDocument()
@@ -105,6 +110,29 @@ onUnmounted(() => {
     <Toolbar />
     <TouchGestures />
 
+    <!-- Mobile Header with Hamburger -->
+    <div v-if="isSuccess" class="mobile-header">
+      <button
+        class="hamburger-btn"
+        @click="isMobileDrawerOpen = true"
+        aria-label="打开目录"
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <span class="mobile-title">MD Preview</span>
+    </div>
+
     <!-- Loading State -->
     <div v-if="isLoading" class="preview-loading">
       <SkeletonScreen />
@@ -114,7 +142,7 @@ onUnmounted(() => {
     <div v-else-if="isSuccess" class="preview-layout" :class="{ 'fullscreen-mode': false }">
       <TocNav :html="renderedContent" />
       <div class="preview-container">
-        <article ref="articleRef" class="markdown-article">
+        <article id="main-content" ref="articleRef" class="markdown-article">
           <MarkdownRenderer :html="renderedContent" />
         </article>
       </div>
@@ -131,6 +159,20 @@ onUnmounted(() => {
       <EmptyState :message="errorMessage" />
     </div>
 
+    <!-- Mobile Drawer -->
+    <MobileDrawer
+      :is-open="isMobileDrawerOpen"
+      :html="renderedContent"
+      @close="isMobileDrawerOpen = false"
+    />
+
+    <!-- Mobile Toolbar -->
+    <MobileToolbar
+      v-if="isSuccess"
+      @open-toc="isMobileDrawerOpen = true"
+      @open-search="openSearch"
+    />
+
     <!-- Search Modal -->
     <SearchHighlight
       :is-open="isSearchOpen"
@@ -143,7 +185,7 @@ onUnmounted(() => {
       @prev="prevMatch"
     />
 
-    <!-- Search Hint -->
+    <!-- Search Hint (desktop only) -->
     <div v-if="isSuccess && !isSearchOpen" class="search-hint-bar" @click="openSearch" title="搜索文档 (Ctrl+F)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="8"></circle>
@@ -172,6 +214,54 @@ onUnmounted(() => {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 24px 24px;
   transition: background-color 0.3s ease;
+}
+
+/* Mobile Header */
+.mobile-header {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background-color: var(--container-bg);
+  border-bottom: 1px solid var(--nav-border);
+  padding: 0 1rem;
+  align-items: center;
+  gap: 1rem;
+  z-index: 99;
+}
+
+.hamburger-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--nav-text);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.hamburger-btn:hover {
+  background-color: var(--nav-link-hover-bg);
+}
+
+.mobile-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--page-text);
+}
+
+/* Show mobile header on tablet/mobile */
+@media (max-width: 1024px) {
+  .mobile-header {
+    display: flex;
+  }
 }
 
 .preview-loading,
@@ -220,6 +310,8 @@ onUnmounted(() => {
 @media (max-width: 768px) {
   .preview-wrapper {
     background-image: none;
+    padding-top: 56px; /* Account for mobile header */
+    padding-bottom: 72px; /* Account for mobile toolbar */
   }
 
   .preview-container {
@@ -234,6 +326,10 @@ onUnmounted(() => {
   .markdown-renderer {
     padding: 1.5rem;
     border-radius: 8px;
+  }
+
+  .search-hint-bar {
+    bottom: 5rem; /* Above mobile toolbar */
   }
 }
 

@@ -8,6 +8,7 @@
 import { computed } from 'vue'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
+import mkatex from 'markdown-it-katex'
 import type { MarkdownConfig } from '../types/markdown'
 
 /**
@@ -259,6 +260,17 @@ function createMarkdownIt(config: Partial<MarkdownConfig> = {}): MarkdownIt {
     typographer: options.typographer,
     breaks: options.breaks,
     highlight: highlightCode
+  })
+
+  // Use KaTeX for math rendering
+  md.use(mkatex, {
+    throwOnError: false,
+    errorColor: '#cc0000',
+    strict: false,
+    trust: true,
+    macros: {
+      '\\f': '#1f(#2)'
+    }
   })
 
   // Add ID to headings for anchor links

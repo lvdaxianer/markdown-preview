@@ -8,11 +8,13 @@
  * @date 2026-04-09
  */
 
+import { watch, nextTick } from 'vue'
 import { useCopyCode } from '@/core/composables/useCopyCode'
 import { useCopyTable } from '@/core/composables/useCopyTable'
 import { useCodeLanguageSwitch } from '@/composables/useCodeLanguageSwitch'
+import { useTaskList } from '@/core/composables/useTaskList'
 
-defineProps<{
+const props = defineProps<{
   /** HTML content to render */
   html: string
 }>()
@@ -25,6 +27,18 @@ useCopyTable()
 
 // Initialize language switch functionality
 useCodeLanguageSwitch()
+
+// Initialize task list interactivity
+const { initTaskList } = useTaskList()
+
+// Re-initialize task list when content changes
+watch(
+  () => props.html,
+  async () => {
+    await nextTick()
+    setTimeout(initTaskList, 100)
+  }
+)
 </script>
 
 <template>

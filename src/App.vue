@@ -19,6 +19,8 @@ onMounted(() => {
 </script>
 
 <template>
+  <!-- Skip link for accessibility -->
+  <a href="#main-content" class="skip-link">跳转到主要内容</a>
   <Preview />
 </template>
 
@@ -28,6 +30,34 @@ html, body, #app {
   padding: 0;
   height: 100%;
   width: 100%;
+}
+
+/* Skip link for screen readers */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--nav-accent);
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+  font-weight: 500;
+  z-index: 9999;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+
+/* Global focus styles */
+:focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
 }
 
 /* CSS Variables for theming - Refined White */

@@ -92,12 +92,15 @@ watch(() => props.isOpen, async (isOpen) => {
                 @keydown="onKeydown"
                 placeholder="搜索文档内容..."
                 autocomplete="off"
+                aria-label="搜索文档内容"
+                role="searchbox"
               />
               <button
                 v-if="query"
                 class="search-clear"
                 @click="emit('update:query', '')"
                 title="清除"
+                aria-label="清除搜索内容"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -105,7 +108,7 @@ watch(() => props.isOpen, async (isOpen) => {
                 </svg>
               </button>
             </div>
-            <button class="search-close" @click="emit('close')" title="关闭 (Esc)">
+            <button class="search-close" @click="emit('close')" title="关闭 (Esc)" aria-label="关闭搜索">
               <span>ESC</span>
             </button>
           </div>
@@ -125,6 +128,7 @@ watch(() => props.isOpen, async (isOpen) => {
                 @click="emit('prev')"
                 :disabled="totalCount === 0"
                 title="上一个 (Shift+Enter)"
+                aria-label="上一个搜索结果"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="18 15 12 9 6 15"></polyline>
@@ -135,6 +139,7 @@ watch(() => props.isOpen, async (isOpen) => {
                 @click="emit('next')"
                 :disabled="totalCount === 0"
                 title="下一个 (Enter)"
+                aria-label="下一个搜索结果"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"></polyline>

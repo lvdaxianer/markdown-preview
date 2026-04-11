@@ -8,6 +8,12 @@
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 
 /**
+ * Performance threshold for batch processing
+ * Documents with more than this many text nodes will use batched processing
+ */
+const BATCH_SIZE = 50
+
+/**
  * Search state and operations
  */
 export function useSearch() {
@@ -70,7 +76,61 @@ export function useSearch() {
   }
 
   /**
-   * Find and highlight all matches
+   * Process a batch of text nodes using requestAnimationFrame
+   */
+  function processBatch(
+    textNodes: Text[],
+    query: string,
+    batchStart: number,
+    batchEnd: number
+  ): Promise<void> {
+    return new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        const regex = new RegExp(`(${query})`, 'gi')
+
+        for (let i = batchStart; i < batchEnd && i < textNodes.length; i++) {
+          const textNode = textNodes[i]
+          const text = textNode.textContent || ''
+          if (!regex.test(text)) continue
+
+          regex.lastIndex = 0
+          const fragment = document.createDocumentFragment()
+          let lastIndex = 0
+          let match
+
+          while ((match = regex.exec(text)) !== null) {
+            // Add text before match
+            if (match.index > lastIndex) {
+              fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)))
+            }
+
+            // Add highlight span
+            const span = document.createElement('span')
+            span.className = 'search-highlight'
+            span.textContent = match[0]
+            fragment.appendChild(span)
+
+            lastIndex = regex.lastIndex
+          }
+
+          // Add remaining text
+          if (lastIndex < text.length) {
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex)))
+          }
+
+          // Replace text node with fragment
+          if (fragment.childNodes.length > 0) {
+            textNode.parentNode?.replaceChild(fragment, textNode)
+          }
+        }
+
+        resolve()
+      })
+    })
+  }
+
+  /**
+   * Find and highlight all matches with batched processing
    */
   async function highlightMatches() {
     // Wait for DOM to be ready
@@ -106,43 +166,16 @@ export function useSearch() {
       textNodes.push(node)
     }
 
-    // Process each text node
-    const regex = new RegExp(`(${query})`, 'gi')
-
-    textNodes.forEach((textNode) => {
-      const text = textNode.textContent || ''
-      if (!regex.test(text)) return
-
-      regex.lastIndex = 0
-      const fragment = document.createDocumentFragment()
-      let lastIndex = 0
-      let match
-
-      while ((match = regex.exec(text)) !== null) {
-        // Add text before match
-        if (match.index > lastIndex) {
-          fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)))
-        }
-
-        // Add highlight span
-        const span = document.createElement('span')
-        span.className = 'search-highlight'
-        span.textContent = match[0]
-        fragment.appendChild(span)
-
-        lastIndex = regex.lastIndex
+    // For small documents, process immediately
+    if (textNodes.length <= BATCH_SIZE) {
+      await processBatch(textNodes, query, 0, textNodes.length)
+    } else {
+      // For large documents, batch process
+      for (let i = 0; i < textNodes.length; i += BATCH_SIZE) {
+        const batchEnd = Math.min(i + BATCH_SIZE, textNodes.length)
+        await processBatch(textNodes, query, i, batchEnd)
       }
-
-      // Add remaining text
-      if (lastIndex < text.length) {
-        fragment.appendChild(document.createTextNode(text.slice(lastIndex)))
-      }
-
-      // Replace text node with fragment
-      if (fragment.childNodes.length > 0) {
-        textNode.parentNode?.replaceChild(fragment, textNode)
-      }
-    })
+    }
 
     // Collect all highlight elements
     matchElements = Array.from(container.querySelectorAll('.search-highlight'))

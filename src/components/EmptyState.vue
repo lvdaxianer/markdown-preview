@@ -8,12 +8,16 @@
  * @date 2026-04-09
  */
 
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 defineProps<{
   /** Optional message to display */
   message?: string
 }>()
 
-const defaultMessage = '无详细的文档'
+const defaultMessage = t('app.empty')
 </script>
 
 <template>
@@ -35,7 +39,7 @@ const defaultMessage = '无详细的文档'
           <line x1="9" y1="15" x2="15" y2="15"></line>
         </svg>
       </div>
-      <h3 class="empty-state-title">暂无文档</h3>
+      <h3 class="empty-state-title">{{ t('app.empty') }}</h3>
       <p class="empty-state-text">{{ message || defaultMessage }}</p>
     </div>
   </div>

@@ -14,6 +14,11 @@ export default {
     empty: '暂无文档'
   },
 
+  // Common
+  common: {
+    close: '关闭'
+  },
+
   // Toolbar
   toolbar: {
     export: '导出',
@@ -23,7 +28,8 @@ export default {
     copyTable: '复制表格',
     search: '搜索',
     theme: '主题',
-    vimMode: 'Vim 模式'
+    vimMode: 'Vim 模式',
+    language: '语言'
   },
 
   // Theme
@@ -31,6 +37,32 @@ export default {
     light: '浅色',
     dark: '深色',
     system: '跟随系统'
+  },
+
+  // Fullscreen
+  fullscreen: {
+    enter: '全屏',
+    exit: '退出全屏'
+  },
+
+  // Typewriter
+  typewriter: {
+    label: '专注',
+    enter: '进入专注模式',
+    exit: '退出专注模式'
+  },
+
+  // Shortcuts
+  shortcuts: {
+    title: '快捷键',
+    btnLabel: '快捷键',
+    search: '搜索文档',
+    typewriter: '切换专注模式',
+    close: '关闭弹窗/退出全屏',
+    nextResult: '下一个搜索结果',
+    prevResult: '上一个搜索结果',
+    showHelp: '显示快捷键',
+    footer: '按 ? 或 Esc 关闭'
   },
 
   // Font Controls

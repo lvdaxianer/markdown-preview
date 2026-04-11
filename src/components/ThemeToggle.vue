@@ -9,6 +9,9 @@
  */
 
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 /**
  * Theme mode enum
@@ -108,8 +111,8 @@ defineExpose({
     <button
       class="theme-toggle"
       @click="toggleTheme"
-      :title="isDark ? '切换到浅色主题' : '切换到深色主题'"
-      :aria-label="`当前主题: ${themeMode === 'system' ? '跟随系统' : isDark ? '深色' : '浅色'}，点击切换`"
+      :title="isDark ? t('theme.light') : t('theme.dark')"
+      :aria-label="t('theme.light') + ' / ' + t('theme.dark') + ' / ' + t('theme.system')"
     >
       <!-- Sun icon (shown in dark mode) -->
       <svg
@@ -147,7 +150,9 @@ defineExpose({
       >
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
       </svg>
-      <span class="btn-label">{{ themeMode === 'system' ? '系统' : isDark ? '浅色' : '深色' }}</span>
+      <span class="btn-label">
+        {{ themeMode === 'system' ? t('theme.system') : isDark ? t('theme.light') : t('theme.dark') }}
+      </span>
     </button>
 
     <!-- Theme mode dropdown -->
@@ -160,7 +165,7 @@ defineExpose({
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
-        <span>浅色</span>
+        <span>{{ t('theme.light') }}</span>
       </button>
       <button
         class="dropdown-item"
@@ -178,7 +183,7 @@ defineExpose({
           <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
           <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
         </svg>
-        <span>深色</span>
+        <span>{{ t('theme.dark') }}</span>
       </button>
       <button
         class="dropdown-item"
@@ -190,7 +195,7 @@ defineExpose({
           <line x1="8" y1="21" x2="16" y2="21"></line>
           <line x1="12" y1="17" x2="12" y2="21"></line>
         </svg>
-        <span>跟随系统</span>
+        <span>{{ t('theme.system') }}</span>
       </button>
     </div>
   </div>

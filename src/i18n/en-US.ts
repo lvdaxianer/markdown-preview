@@ -14,6 +14,11 @@ export default {
     empty: 'No document'
   },
 
+  // Common
+  common: {
+    close: 'Close'
+  },
+
   // Toolbar
   toolbar: {
     export: 'Export',
@@ -23,7 +28,8 @@ export default {
     copyTable: 'Copy Table',
     search: 'Search',
     theme: 'Theme',
-    vimMode: 'Vim Mode'
+    vimMode: 'Vim Mode',
+    language: 'Language'
   },
 
   // Theme
@@ -31,6 +37,32 @@ export default {
     light: 'Light',
     dark: 'Dark',
     system: 'System'
+  },
+
+  // Fullscreen
+  fullscreen: {
+    enter: 'Fullscreen',
+    exit: 'Exit Fullscreen'
+  },
+
+  // Typewriter
+  typewriter: {
+    label: 'Focus',
+    enter: 'Enter Focus Mode',
+    exit: 'Exit Focus Mode'
+  },
+
+  // Shortcuts
+  shortcuts: {
+    title: 'Keyboard Shortcuts',
+    btnLabel: 'Shortcuts',
+    search: 'Search document',
+    typewriter: 'Toggle focus mode',
+    close: 'Close modal / Exit fullscreen',
+    nextResult: 'Next search result',
+    prevResult: 'Previous search result',
+    showHelp: 'Show shortcuts',
+    footer: 'Press ? or Esc to close'
   },
 
   // Font Controls

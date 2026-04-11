@@ -8,8 +8,10 @@
  * @date 2026-04-09
  */
 
+import { useI18n } from 'vue-i18n'
 import { useTypewriter } from '@/composables/useTypewriter'
 
+const { t } = useI18n()
 const { isTypewriterMode, toggleTypewriter } = useTypewriter()
 </script>
 
@@ -18,7 +20,7 @@ const { isTypewriterMode, toggleTypewriter } = useTypewriter()
     class="typewriter-toggle"
     :class="{ active: isTypewriterMode }"
     @click="toggleTypewriter"
-    :title="isTypewriterMode ? '退出专注模式' : '专注模式'"
+    :title="isTypewriterMode ? t('typewriter.exit') : t('typewriter.enter')"
   >
     <svg
       width="16"
@@ -40,7 +42,7 @@ const { isTypewriterMode, toggleTypewriter } = useTypewriter()
       <line x1="3" y1="18" x2="7" y2="18"></line>
       <line x1="17" y1="18" x2="21" y2="18"></line>
     </svg>
-    <span class="btn-label">专注</span>
+    <span class="btn-label">{{ t('typewriter.label') }}</span>
   </button>
 </template>
 

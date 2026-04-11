@@ -9,7 +9,10 @@
  */
 
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useExport } from '@/composables/useExport'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   /** Target element to export */
@@ -104,7 +107,7 @@ onUnmounted(() => {
       :aria-expanded="isOpen"
       aria-haspopup="true"
       :disabled="!targetElement || isExporting"
-      title="导出文档"
+      :title="t('toolbar.export')"
     >
       <svg
         v-if="!isExporting"
@@ -131,7 +134,7 @@ onUnmounted(() => {
       >
         <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="12"></circle>
       </svg>
-      <span>导出</span>
+      <span>{{ t('toolbar.export') }}</span>
       <svg
         class="chevron"
         :class="{ open: isOpen }"
@@ -156,14 +159,14 @@ onUnmounted(() => {
             <line x1="16" y1="17" x2="8" y2="17"></line>
             <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
-          <span>导出为 PDF</span>
+          <span>{{ t('toolbar.exportPdf') }}</span>
         </button>
         <button class="dropdown-item" role="menuitem" @click="handleExportHtml">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="16 18 22 12 16 6"></polyline>
             <polyline points="8 6 2 12 8 18"></polyline>
           </svg>
-          <span>导出为 HTML</span>
+          <span>{{ t('toolbar.exportHtml') }}</span>
         </button>
       </div>
     </Transition>

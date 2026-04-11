@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/markdown-preview/dev-sw.js?dev-sw', { scope: '/markdown-preview/', type: 'classic' })

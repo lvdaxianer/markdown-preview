@@ -9,6 +9,9 @@
  */
 
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 // Show/hide state
 const isOpen = ref(false)
@@ -57,12 +60,12 @@ function isInputFocused(): boolean {
 
 // Keyboard shortcuts data
 const shortcuts = [
-  { keys: ['Ctrl', 'F'], description: '搜索文档' },
-  { keys: ['Ctrl', 'T'], description: '切换专注模式' },
-  { keys: ['Esc'], description: '关闭弹窗/退出全屏' },
-  { keys: ['Enter'], description: '下一个搜索结果' },
-  { keys: ['Shift', 'Enter'], description: '上一个搜索结果' },
-  { keys: ['?'], description: '显示快捷键' }
+  { keys: ['Ctrl', 'F'], descKey: 'shortcuts.search' },
+  { keys: ['Ctrl', 'T'], descKey: 'shortcuts.typewriter' },
+  { keys: ['Esc'], descKey: 'shortcuts.close' },
+  { keys: ['Enter'], descKey: 'shortcuts.nextResult' },
+  { keys: ['Shift', 'Enter'], descKey: 'shortcuts.prevResult' },
+  { keys: ['?'], descKey: 'shortcuts.showHelp' }
 ]
 
 onMounted(() => {
@@ -78,7 +81,7 @@ onUnmounted(() => {
   <button
     class="keyboard-help-btn"
     @click="toggle"
-    title="快捷键 (?)"
+    :title="t('shortcuts.title') + ' (?)'"
   >
     <svg
       width="16"
@@ -99,7 +102,7 @@ onUnmounted(() => {
       <path d="M18 12h.01"></path>
       <path d="M8 16h8"></path>
     </svg>
-    <span class="btn-label">快捷键</span>
+    <span class="btn-label">{{ t('shortcuts.btnLabel') }}</span>
   </button>
 
   <Teleport to="body">
@@ -107,8 +110,8 @@ onUnmounted(() => {
       <div v-if="isOpen" class="keyboard-help-overlay" @click.self="close">
         <div class="keyboard-help-modal">
           <div class="keyboard-help-header">
-            <h3>快捷键</h3>
-            <button class="close-btn" @click="close" aria-label="关闭">
+            <h3>{{ t('shortcuts.title') }}</h3>
+            <button class="close-btn" @click="close" :aria-label="t('common.close')">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -125,14 +128,14 @@ onUnmounted(() => {
                       {{ key }}
                     </kbd>
                   </td>
-                  <td class="desc-cell">{{ shortcut.description }}</td>
+                  <td class="desc-cell">{{ t(shortcut.descKey) }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="keyboard-help-footer">
-            <span>按 <kbd>?</kbd> 或 <kbd>Esc</kbd> 关闭</span>
+            <span>{{ t('shortcuts.footer') }}</span>
           </div>
         </div>
       </div>

@@ -9,6 +9,9 @@
  */
 
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 // Fullscreen state
 const isFullscreen = ref(false)
@@ -60,7 +63,7 @@ onUnmounted(() => {
     class="fullscreen-toggle"
     :class="{ active: isFullscreen }"
     @click="toggleFullscreen"
-    :title="isFullscreen ? '退出全屏' : '全屏阅读'"
+    :title="isFullscreen ? t('fullscreen.exit') : t('fullscreen.enter')"
   >
     <!-- Expand icon (when not fullscreen) -->
     <svg
@@ -96,7 +99,7 @@ onUnmounted(() => {
       <line x1="14" y1="10" x2="21" y2="3"></line>
       <line x1="3" y1="21" x2="10" y2="14"></line>
     </svg>
-    <span class="btn-label">{{ isFullscreen ? '退出' : '全屏' }}</span>
+    <span class="btn-label">{{ isFullscreen ? t('fullscreen.exit') : t('fullscreen.enter') }}</span>
   </button>
 </template>
 

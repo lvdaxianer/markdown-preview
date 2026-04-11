@@ -14,6 +14,7 @@ import FullscreenToggle from '@/components/FullscreenToggle.vue'
 import TypewriterToggle from '@/components/TypewriterToggle.vue'
 import KeyboardHelp from '@/components/KeyboardHelp.vue'
 import ExportDropdown from '@/components/ExportDropdown.vue'
+import LanguageSwitch from '@/components/LanguageSwitch.vue'
 
 // Target element ref for export
 const props = defineProps<{
@@ -36,6 +37,7 @@ watch(
 
 <template>
   <div class="toolbar">
+    <LanguageSwitch />
     <ThemeToggle />
     <FullscreenToggle />
     <TypewriterToggle />
@@ -79,7 +81,8 @@ watch(
 .toolbar :deep(.fullscreen-toggle),
 .toolbar :deep(.typewriter-toggle),
 .toolbar :deep(.keyboard-help-btn),
-.toolbar :deep(.export-btn) {
+.toolbar :deep(.export-btn),
+.toolbar :deep(.language-btn) {
   position: static;
   width: auto;
   height: auto;
@@ -95,7 +98,8 @@ watch(
 .toolbar :deep(.fullscreen-toggle svg),
 .toolbar :deep(.typewriter-toggle svg),
 .toolbar :deep(.keyboard-help-btn svg),
-.toolbar :deep(.export-btn svg) {
+.toolbar :deep(.export-btn svg),
+.toolbar :deep(.language-btn svg) {
   width: 16px;
   height: 16px;
 }
@@ -104,7 +108,8 @@ watch(
 .toolbar :deep(.fullscreen-toggle:hover),
 .toolbar :deep(.typewriter-toggle:hover),
 .toolbar :deep(.keyboard-help-btn:hover),
-.toolbar :deep(.export-btn:hover) {
+.toolbar :deep(.export-btn:hover),
+.toolbar :deep(.language-btn:hover) {
   transform: none;
 }
 

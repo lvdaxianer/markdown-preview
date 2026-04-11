@@ -8,6 +8,7 @@
 
 import { onMounted } from 'vue'
 import Preview from './views/Preview.vue'
+import OfflineIndicator from '@/components/OfflineIndicator.vue'
 
 // Apply saved theme on mount
 onMounted(() => {
@@ -21,6 +22,7 @@ onMounted(() => {
 <template>
   <!-- Skip link for accessibility -->
   <a href="#main-content" class="skip-link">跳转到主要内容</a>
+  <OfflineIndicator />
   <Preview />
 </template>
 

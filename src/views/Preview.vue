@@ -15,6 +15,8 @@ import { useSearch } from '@/composables/useSearch'
 import { useTypewriter } from '@/composables/useTypewriter'
 import { useReadingPosition } from '@/composables/useReadingPosition'
 import { useBookmark } from '@/composables/useBookmark'
+import { useHistory } from '@/composables/useHistory'
+import { useVimKeymap } from '@/composables/useVimKeymap'
 import MarkdownRenderer from '@/core/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import SkeletonScreen from '@/components/SkeletonScreen.vue'
@@ -61,6 +63,12 @@ const { setup: setupReadingPosition, cleanup: cleanupReadingPosition } = useRead
 // Bookmark functionality - used for URL hash tracking
 useBookmark()
 
+// History tracking
+const { pushHistory } = useHistory()
+
+// Vim keyboard navigation
+const { isVimModeEnabled, toggleVimMode } = useVimKeymap()
+
 // Container ref for scroll tracking
 const articleRef = ref<HTMLElement | null>(null)
 
@@ -92,6 +100,16 @@ watch(renderedContent, () => {
     setTimeout(applyTypewriterMode, 100)
   }
 })
+
+// Track document history when fileName changes
+watch(
+  () => state.value.fileName,
+  (newFileName, oldFileName) => {
+    if (newFileName && newFileName !== oldFileName) {
+      pushHistory(window.location.href, newFileName)
+    }
+  }
+)
 
 // Set up reading position tracking when success
 onMounted(() => {
@@ -198,6 +216,14 @@ onUnmounted(() => {
       <span>搜索</span>
       <kbd>Ctrl+F</kbd>
     </div>
+
+    <!-- Vim Mode Indicator -->
+    <Transition name="fade">
+      <div v-if="isVimModeEnabled" class="vim-mode-indicator" title="Vim 导航模式 - 按 ? 查看快捷键">
+        <span class="vim-badge">VIM</span>
+        <span class="vim-hint" @click.stop="toggleVimMode">按 ? 查看快捷键</span>
+      </div>
+    </Transition>
 
     <!-- Back to Top -->
     <BackToTop />
@@ -402,5 +428,60 @@ onUnmounted(() => {
 
 .fullscreen-mode .search-hint-bar {
   bottom: 1rem;
+}
+
+/* Vim Mode Indicator */
+.vim-mode-indicator {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--container-bg);
+  border: 1px solid var(--nav-border);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 95;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vim-mode-indicator:hover {
+  background-color: var(--nav-link-hover-bg);
+}
+
+.vim-badge {
+  padding: 0.125rem 0.375rem;
+  background-color: #4a9f4a;
+  color: white;
+  font-size: 0.625rem;
+  font-weight: 700;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+}
+
+.vim-hint {
+  font-size: 0.75rem;
+  color: var(--nav-text);
+}
+
+/* Transition animations */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* Hide vim indicator on mobile */
+@media (max-width: 768px) {
+  .vim-mode-indicator {
+    display: none;
+  }
 }
 </style>

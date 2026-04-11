@@ -66,17 +66,18 @@ body.dark .markdown-renderer {
 
 /* Base typography */
 .markdown-renderer {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--markdown-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif);
   font-size: var(--markdown-font-size, 15px);
-  line-height: 1.8;
+  line-height: var(--markdown-line-height, 1.8);
   color: var(--mr-text);
   background-color: var(--mr-bg);
   padding: 2.5rem 3rem;
-  max-width: 900px;
+  max-width: var(--markdown-content-width, 900px);
   margin: 0 auto;
   border-radius: 12px;
   box-shadow: var(--mr-shadow);
+  transition: font-family 0.2s ease, font-size 0.2s ease, line-height 0.2s ease, max-width 0.3s ease;
 }
 
 /* Headings */
@@ -941,17 +942,59 @@ body.dark .markdown-renderer {
   .toc-nav,
   .font-controls,
   .theme-toggle,
-  .search-highlight {
+  .search-highlight,
+  .toolbar-wrapper,
+  .mobile-header,
+  .mobile-toolbar,
+  .search-hint-bar,
+  .back-to-top,
+  .reading-progress,
+  .copy-markdown-btn,
+  .copy-btn,
+  .lang-switch-btn,
+  .table-copy-btn,
+  .vim-mode-indicator,
+  .empty-state-container,
+  .skeleton-screen {
     display: none !important;
   }
 
   /* Reset backgrounds and shadows */
+  .preview-wrapper {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
+  .preview-container {
+    box-shadow: none !important;
+    max-width: 100% !important;
+  }
+
+  .markdown-article {
+    padding: 0 !important;
+  }
+
   .markdown-renderer {
     background: #ffffff !important;
     color: #000000 !important;
     box-shadow: none !important;
-    padding: 0 !important;
+    padding: 0.5in !important;
     max-width: 100% !important;
+    font-size: 12pt !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Print header */
+  .markdown-renderer::before {
+    content: "Markdown Preview Document";
+    display: block;
+    font-size: 10pt;
+    font-weight: normal;
+    color: #666;
+    text-align: left;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #ccc;
   }
 
   /* Ensure links show URLs */
@@ -961,29 +1004,58 @@ body.dark .markdown-renderer {
     border-bottom: none !important;
   }
 
-  .markdown-renderer a::after {
+  .markdown-renderer a[href^="http"]::after {
     content: " (" attr(href) ")";
-    font-size: 0.85em;
-    color: #666666 !important;
+    font-size: 0.8em;
+    color: #666 !important;
+  }
+
+  .markdown-renderer a[href^="#"]::after {
+    content: none !important;
   }
 
   /* Code blocks */
   .markdown-renderer pre,
-  .markdown-renderer .code-block-wrapper {
+  .markdown-renderer .code-block-wrapper,
+  .markdown-renderer .code-actions {
     background: #f5f5f5 !important;
     border: 1px solid #cccccc !important;
     box-shadow: none !important;
     page-break-inside: avoid;
+    overflow: visible !important;
+    max-height: none !important;
   }
 
   .markdown-renderer pre code {
     color: #333333 !important;
+    background: transparent !important;
+  }
+
+  .markdown-renderer .code-actions {
+    display: none !important;
   }
 
   /* Headings */
-  .markdown-renderer h1,
-  .markdown-renderer h2,
+  .markdown-renderer h1 {
+    font-size: 24pt !important;
+    margin-top: 0 !important;
+    page-break-after: avoid;
+  }
+
+  .markdown-renderer h2 {
+    font-size: 18pt !important;
+    page-break-after: avoid;
+  }
+
   .markdown-renderer h3 {
+    font-size: 14pt !important;
+    page-break-after: avoid;
+  }
+
+  .markdown-renderer h4,
+  .markdown-renderer h5,
+  .markdown-renderer h6 {
+    font-size: 12pt !important;
     page-break-after: avoid;
   }
 
@@ -991,16 +1063,27 @@ body.dark .markdown-renderer {
   .markdown-renderer table {
     border: 1px solid #cccccc !important;
     box-shadow: none !important;
+    page-break-inside: avoid;
   }
 
   .markdown-renderer th {
     background: #f5f5f5 !important;
+    font-weight: bold !important;
+  }
+
+  .markdown-renderer td,
+  .markdown-renderer th {
+    border: 1px solid #ddd !important;
+    padding: 4pt 6pt !important;
   }
 
   /* Images */
   .markdown-renderer img {
     box-shadow: none !important;
     border: 1px solid #cccccc !important;
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
   }
 
   /* Blockquotes */
@@ -1008,27 +1091,73 @@ body.dark .markdown-renderer {
     border-left: 3px solid #cccccc !important;
     background: #f9f9f9 !important;
     box-shadow: none !important;
+    margin: 1em 0 !important;
+    padding: 0.5em 1em !important;
+    page-break-inside: avoid;
   }
 
   /* Page breaks */
   .markdown-renderer pre,
   .markdown-renderer table,
-  .markdown-renderer figure {
+  .markdown-renderer figure,
+  .markdown-renderer blockquote {
     page-break-inside: avoid;
   }
 
   .markdown-renderer h1,
   .markdown-renderer h2,
   .markdown-renderer h3,
-  .markdown-renderer h4,
-  .markdown-renderer h5,
-  .markdown-renderer h6 {
+  .markdown-renderer hr {
     page-break-after: avoid;
   }
 
   .markdown-renderer tr,
   .markdown-renderer li {
     page-break-inside: avoid;
+  }
+
+  /* Print footer with page info */
+  .markdown-renderer::after {
+    content: "Printed on " attr(data-print-date) " | Page " counter(page) " of " counter(pages);
+    display: block;
+    font-size: 9pt;
+    color: #999;
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #ccc;
+  }
+
+  /* Task lists - show checkboxes */
+  .markdown-renderer input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 12pt;
+    height: 12pt;
+    border: 1px solid #999;
+    margin-right: 4pt;
+    vertical-align: middle;
+  }
+
+  .markdown-renderer input[type="checkbox"]:checked {
+    background: #333;
+  }
+
+  /* Horizontal rules */
+  .markdown-renderer hr {
+    border: none;
+    border-top: 1px solid #ccc !important;
+    margin: 2em 0 !important;
+  }
+
+  /* Ensure math renders properly */
+  .markdown-renderer .katex {
+    font-size: 1em !important;
+  }
+
+  .markdown-renderer .katex-display {
+    margin: 1em 0 !important;
+    overflow: visible !important;
   }
 }
 
@@ -1113,4 +1242,70 @@ body.dark .markdown-renderer {
 
 .preview-layout.fullscreen-active .search-hint-bar {
   bottom: 1rem;
+}
+
+/* ========================================
+   Reading Mode
+   ======================================== */
+body.reading-mode .toc-nav {
+  display: none !important;
+}
+
+body.reading-mode .Toolbar,
+body.reading-mode .toolbar-wrapper {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+body.reading-mode .search-hint-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.reading-mode .font-controls {
+  bottom: 1rem;
+  right: 1rem;
+}
+
+body.reading-mode .font-controls:not(:hover) .controls-bar {
+  opacity: 0.3;
+}
+
+body.reading-mode .preview-container {
+  max-width: 100%;
+  box-shadow: none;
+}
+
+body.reading-mode .markdown-article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+body.reading-mode .markdown-renderer {
+  background-color: transparent;
+  box-shadow: none;
+  padding: 2rem;
+}
+
+/* Reading mode transitions */
+body.reading-mode .toc-nav,
+body.reading-mode .Toolbar,
+body.reading-mode .search-hint-bar,
+body.reading-mode .preview-container,
+body.reading-mode .markdown-article,
+body.reading-mode .markdown-renderer {
+  transition: all 0.3s ease;
+}
+
+/* Mobile adjustments for reading mode */
+@media (max-width: 768px) {
+  body.reading-mode .markdown-article {
+    padding: 1.5rem 1rem;
+  }
+
+  body.reading-mode .markdown-renderer {
+    padding: 1rem;
+  }
 }

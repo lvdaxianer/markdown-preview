@@ -195,14 +195,16 @@ function generateCodeBlockHtml(detectedLang: string, code: string, highlightedCo
   const codeWithLines = addLineNumbers(highlightedCode)
 
   return `<pre class="code-block-wrapper" data-lang="${detectedLang}" data-code="${escapeHtml(code)}">
-    <button class="copy-btn" aria-label="复制代码">${getCopyButtonSvg()}</button>
-    <button class="lang-switch-btn" aria-label="切换语言">
-      <span class="lang-switch-label">${detectedLang}</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
-    </button>
-    ${dropdown}
+    <div class="code-actions">
+      <button class="copy-btn" aria-label="复制代码">${getCopyButtonSvg()}</button>
+      <button class="lang-switch-btn" aria-label="切换语言">
+        <span class="lang-switch-label">${detectedLang}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      ${dropdown}
+    </div>
     <pre class="hljs code-block"><code>${codeWithLines}</code></pre>
   </pre>`
 }
@@ -314,13 +316,21 @@ function getMarkdownIt(): MarkdownIt {
  */
 function wrapTables(html: string): string {
   // Match table elements and wrap them
-  return html.replace(
+  let result = html.replace(
     /<table>/g,
     '<div class="table-wrapper"><button class="table-copy-btn" aria-label="复制表格为JSON"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button><table>'
   ).replace(
     /<\/table>/g,
     '</table></div>'
   )
+
+  // Add lazy loading for images - use data-src instead of src
+  result = result.replace(
+    /<img([^>]+)src="([^"]+)"([^>]+)>/g,
+    '<img$1data-src="$2" src="$2"$3>'
+  )
+
+  return result
 }
 
 /**

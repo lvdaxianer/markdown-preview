@@ -8,10 +8,30 @@
  * @date 2026-04-09
  */
 
+import { ref, watch } from 'vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import FullscreenToggle from '@/components/FullscreenToggle.vue'
 import TypewriterToggle from '@/components/TypewriterToggle.vue'
 import KeyboardHelp from '@/components/KeyboardHelp.vue'
+import ExportDropdown from '@/components/ExportDropdown.vue'
+
+// Target element ref for export
+const props = defineProps<{
+  /** Ref to the target element for export */
+  targetRef?: HTMLElement | null
+}>()
+
+// Current target element
+const targetElement = ref<HTMLElement | null>(null)
+
+// Watch for targetRef changes
+watch(
+  () => props.targetRef,
+  (el) => {
+    targetElement.value = el || null
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
@@ -19,6 +39,7 @@ import KeyboardHelp from '@/components/KeyboardHelp.vue'
     <ThemeToggle />
     <FullscreenToggle />
     <TypewriterToggle />
+    <ExportDropdown :target-element="targetElement" />
     <KeyboardHelp />
   </div>
 </template>
@@ -57,7 +78,8 @@ import KeyboardHelp from '@/components/KeyboardHelp.vue'
 .toolbar :deep(.theme-toggle),
 .toolbar :deep(.fullscreen-toggle),
 .toolbar :deep(.typewriter-toggle),
-.toolbar :deep(.keyboard-help-btn) {
+.toolbar :deep(.keyboard-help-btn),
+.toolbar :deep(.export-btn) {
   position: static;
   width: auto;
   height: auto;
@@ -72,7 +94,8 @@ import KeyboardHelp from '@/components/KeyboardHelp.vue'
 .toolbar :deep(.theme-toggle svg),
 .toolbar :deep(.fullscreen-toggle svg),
 .toolbar :deep(.typewriter-toggle svg),
-.toolbar :deep(.keyboard-help-btn svg) {
+.toolbar :deep(.keyboard-help-btn svg),
+.toolbar :deep(.export-btn svg) {
   width: 16px;
   height: 16px;
 }
@@ -80,7 +103,8 @@ import KeyboardHelp from '@/components/KeyboardHelp.vue'
 .toolbar :deep(.theme-toggle:hover),
 .toolbar :deep(.fullscreen-toggle:hover),
 .toolbar :deep(.typewriter-toggle:hover),
-.toolbar :deep(.keyboard-help-btn:hover) {
+.toolbar :deep(.keyboard-help-btn:hover),
+.toolbar :deep(.export-btn:hover) {
   transform: none;
 }
 

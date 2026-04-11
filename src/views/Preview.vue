@@ -14,6 +14,7 @@ import { useMarkdown } from '@/core/composables/useMarkdown'
 import { useSearch } from '@/composables/useSearch'
 import { useTypewriter } from '@/composables/useTypewriter'
 import { useReadingPosition } from '@/composables/useReadingPosition'
+import { useBookmark } from '@/composables/useBookmark'
 import MarkdownRenderer from '@/core/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import SkeletonScreen from '@/components/SkeletonScreen.vue'
@@ -56,6 +57,9 @@ const { isTypewriterMode, applyTypewriterMode } = useTypewriter()
 
 // Reading position memory
 const { setup: setupReadingPosition, cleanup: cleanupReadingPosition } = useReadingPosition()
+
+// Bookmark functionality - used for URL hash tracking
+useBookmark()
 
 // Container ref for scroll tracking
 const articleRef = ref<HTMLElement | null>(null)
@@ -107,7 +111,7 @@ onUnmounted(() => {
 <template>
   <div class="preview-wrapper">
     <ReadingProgress />
-    <Toolbar />
+    <Toolbar :target-ref="articleRef" />
     <TouchGestures />
 
     <!-- Mobile Header with Hamburger -->

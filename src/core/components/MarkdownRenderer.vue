@@ -13,6 +13,7 @@ import { useCopyCode } from '@/core/composables/useCopyCode'
 import { useCopyTable } from '@/core/composables/useCopyTable'
 import { useCodeLanguageSwitch } from '@/composables/useCodeLanguageSwitch'
 import { useTaskList } from '@/core/composables/useTaskList'
+import { useImageLazyLoad } from '@/composables/useImageLazyLoad'
 
 const props = defineProps<{
   /** HTML content to render */
@@ -31,12 +32,16 @@ useCodeLanguageSwitch()
 // Initialize task list interactivity
 const { initTaskList } = useTaskList()
 
-// Re-initialize task list when content changes
+// Initialize image lazy loading
+const { reobserve } = useImageLazyLoad()
+
+// Re-initialize when content changes
 watch(
   () => props.html,
   async () => {
     await nextTick()
     setTimeout(initTaskList, 100)
+    setTimeout(reobserve, 150)
   }
 )
 </script>

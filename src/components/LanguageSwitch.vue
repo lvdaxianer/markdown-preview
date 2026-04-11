@@ -8,13 +8,16 @@
  * @date 2026-04-11
  */
 
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { availableLocales, setLocale, type LocaleCode } from '@/i18n'
 
 const { locale } = useI18n()
 
 const isOpen = ref(false)
+
+// Current locale value for template use
+const currentLocale = computed(() => locale.value)
 
 /**
  * Toggle dropdown
@@ -96,13 +99,13 @@ onUnmounted(() => {
           v-for="loc in availableLocales"
           :key="loc.code"
           class="dropdown-item"
-          :class="{ active: locale === loc.code }"
+          :class="{ active: currentLocale === loc.code }"
           @click="selectLocale(loc.code)"
         >
           <span class="locale-code">{{ loc.code }}</span>
           <span class="locale-label">{{ loc.name }}</span>
           <svg
-            v-if="locale === loc.code"
+            v-if="currentLocale === loc.code"
             class="check-icon"
             width="14"
             height="14"

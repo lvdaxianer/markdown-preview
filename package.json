@@ -3,9 +3,18 @@
   "private": true,
   "version": "0.0.1",
   "type": "module",
+  "main": "./dist/markdown-preview.umd.js",
+  "module": "./dist/markdown-preview.es.js",
+  "exports": {
+    ".": {
+      "import": "./dist/markdown-preview.es.js",
+      "require": "./dist/markdown-preview.umd.cjs"
+    }
+  },
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "build:lib": "vue-tsc -b && vite build --mode lib && cp public/demo.html dist/",
     "preview": "vite preview"
   },
   "dependencies": {

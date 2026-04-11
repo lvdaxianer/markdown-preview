@@ -2,93 +2,69 @@
 
 [中文版](./README-zh.md) | English
 
-A Vue 3 + TypeScript markdown preview application.
+A Vue 3 + TypeScript markdown preview application with UMD/ESM library support.
 
-![Markdown Preview](https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-04-09%2FMiniMax-M2.7-highspeed%2F2004458248677105821%2Fda82def1cbeba48fc193fc5d1925a318086a0508b169af735d3b87f96687189d..png?Expires=1775810540&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=tswlQXK0an%2FFhjW0jmCIz7E4gP8%3D)
+## UMD Library Usage
 
-## Quick Start
+### Browser Script Tag
 
-```bash
-pnpm install
-pnpm dev
-pnpm build
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="markdown-preview/style.css">
+</head>
+<body>
+  <div id="preview"></div>
+
+  <script src="markdown-preview/markdown-preview.umd.js"></script>
+  <script>
+    const destroy = MarkdownPreview.renderMarkdownPreview(
+      document.getElementById('preview'),
+      {
+        content: '# Hello World\n\nThis is **markdown**',
+        theme: 'light',
+        language: 'en-US'
+      }
+    )
+  </script>
+</body>
+</html>
 ```
 
-## Customizable Files
+### ES Module
 
-To fetch markdown content, modify these files:
+```javascript
+import { renderMarkdownPreview } from 'markdown-preview/markdown-preview.es.js'
 
-| File | Responsibility |
-|------|----------------|
-| `src/business/services/api.ts` | API calls |
-| `src/business/services/cache.ts` | Cache (optional) |
-| `src/business/composables/useDocument.ts` | State management |
-
-### API Customization Example
-
-**1. Change API URL**
-```typescript
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'your-api-url'
+renderMarkdownPreview(element, {
+  content: '# Hello',
+  theme: 'dark',
+  language: 'zh-CN'
+})
 ```
 
-**2. Modify Request**
-```typescript
-// buildRequestUrl - change URL structure
-function buildRequestUrl(fileName: string): string {
-  return `your-api?fileName=${encodeURIComponent(fileName)}`
-}
+## API
 
-// executeFetch - change headers
-headers: {
-  'Authorization': 'Bearer ' + token,
-  // other headers
-}
-```
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `container` | `HTMLElement` | Target DOM element |
+| `options.content` | `string` | Markdown content |
+| `options.theme` | `'light' \| 'dark' \| 'system'` | Theme (default: `'light'`) |
+| `options.language` | `'en-US' \| 'zh-CN'` | Language (default: `'zh-CN'`) |
 
-**3. Adapt Response Format**
-```typescript
-// handleApiSuccess - convert to this format
-interface ApiResponse {
-  success: boolean
-  code: number
-  message: string
-  data: string | null  // Markdown content
-}
-```
+Returns a destroy function `() => void`.
 
-### Connect to Renderer
+## Features
 
-After getting markdown string, pass to renderer:
-
-```vue
-<script setup>
-import MarkdownRenderer from '@/core/components/MarkdownRenderer.vue'
-import { useMarkdown } from '@/core/composables/useMarkdown'
-
-const { parse } = useMarkdown()
-const htmlContent = parse(markdownString)
-</script>
-
-<template>
-  <MarkdownRenderer :html="htmlContent" />
-</template>
-```
-
-## Project Structure
-
-```
-src/
-├── core/                          # Rendering layer (no modification needed)
-│   ├── components/MarkdownRenderer.vue
-│   └── composables/useMarkdown.ts
-│
-├── business/                       # Business layer (customizable)
-│   ├── services/api.ts             # ← Main customization file
-│   ├── services/cache.ts
-│   └── composables/useDocument.ts
-│
-└── components/                     # UI components
-```
+| Feature | Description |
+|---------|-------------|
+| Syntax Highlighting | Code blocks with 15+ language support |
+| Math Rendering | KaTeX for `$math$` and `$$math$$` |
+| Task Lists | Interactive GFM task list checkboxes |
+| Table Export | Copy table data as JSON |
+| Code Actions | Copy code, copy line, copy link, language switch |
+| Image Lazy Load | IntersectionObserver based lazy loading |
 
 ## Keyboard Shortcuts
 

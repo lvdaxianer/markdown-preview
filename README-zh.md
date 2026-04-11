@@ -2,93 +2,69 @@
 
 [English](./README.md) | 中文版
 
-基于 Vue 3 + TypeScript + Vite 的 Markdown 文档预览应用。
+基于 Vue 3 + TypeScript + Vite 的 Markdown 文档预览应用，支持 UMD/ESM 库打包。
 
-![Markdown Preview](https://minimax-algeng-chat-tts.oss-cn-wulanchabu.aliyuncs.com/ccv2%2F2026-04-09%2FMiniMax-M2.7-highspeed%2F2004458248677105821%2Fda82def1cbeba48fc193fc5d1925a318086a0508b169af735d3b87f96687189d..png?Expires=1775810540&OSSAccessKeyId=LTAI5tGLnRTkBjLuYPjNcKQ8&Signature=tswlQXK0an%2FFhjW0jmCIz7E4gP8%3D)
+## UMD 库使用方式
 
-## 快速开始
+### 浏览器 script 标签引入
 
-```bash
-pnpm install
-pnpm dev
-pnpm build
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="markdown-preview/style.css">
+</head>
+<body>
+  <div id="preview"></div>
+
+  <script src="markdown-preview/markdown-preview.umd.js"></script>
+  <script>
+    const destroy = MarkdownPreview.renderMarkdownPreview(
+      document.getElementById('preview'),
+      {
+        content: '# 你好世界\n\n这是 **Markdown** 内容',
+        theme: 'light',
+        language: 'zh-CN'
+      }
+    )
+  </script>
+</body>
+</html>
 ```
 
-## 可定制文件
+### ES Module 引入
 
-获取 Markdown 内容只需修改以下文件：
+```javascript
+import { renderMarkdownPreview } from 'markdown-preview/markdown-preview.es.js'
 
-| 文件 | 职责 |
+renderMarkdownPreview(element, {
+  content: '# 你好',
+  theme: 'dark',
+  language: 'zh-CN'
+})
+```
+
+## API
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `container` | `HTMLElement` | 目标 DOM 元素 |
+| `options.content` | `string` | Markdown 内容 |
+| `options.theme` | `'light' \| 'dark' \| 'system'` | 主题（默认：`'light'`） |
+| `options.language` | `'en-US' \| 'zh-CN'` | 语言（默认：`'zh-CN'`） |
+
+返回销毁函数 `() => void`。
+
+## 功能特性
+
+| 功能 | 说明 |
 |------|------|
-| `src/business/services/api.ts` | API 调用 |
-| `src/business/services/cache.ts` | 缓存策略（可选） |
-| `src/business/composables/useDocument.ts` | 状态管理 |
-
-### API 定制示例
-
-**1. 修改 API 地址**
-```typescript
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '你的API地址'
-```
-
-**2. 修改请求方式**
-```typescript
-// buildRequestUrl - 修改 URL 构建逻辑
-function buildRequestUrl(fileName: string): string {
-  return `你的API?fileName=${encodeURIComponent(fileName)}`
-}
-
-// executeFetch - 修改请求头
-headers: {
-  'Authorization': 'Bearer ' + token,
-  // 其他请求头
-}
-```
-
-**3. 适配响应格式**
-```typescript
-// handleApiSuccess - 转换为以下格式
-interface ApiResponse {
-  success: boolean
-  code: number
-  message: string
-  data: string | null  // Markdown 内容
-}
-```
-
-### 接入渲染器
-
-获取到 Markdown 字符串后，传入渲染器：
-
-```vue
-<script setup>
-import MarkdownRenderer from '@/core/components/MarkdownRenderer.vue'
-import { useMarkdown } from '@/core/composables/useMarkdown'
-
-const { parse } = useMarkdown()
-const htmlContent = parse(markdownString)
-</script>
-
-<template>
-  <MarkdownRenderer :html="htmlContent" />
-</template>
-```
-
-## 项目结构
-
-```
-src/
-├── core/                          # 渲染层（无需修改）
-│   ├── components/MarkdownRenderer.vue
-│   └── composables/useMarkdown.ts
-│
-├── business/                       # 业务层（可定制）
-│   ├── services/api.ts             # ← 主要定制文件
-│   ├── services/cache.ts
-│   └── composables/useDocument.ts
-│
-└── components/                     # UI 组件
-```
+| 语法高亮 | 代码块支持 15+ 种语言 |
+| 数学公式 | KaTeX 渲染 `$行内公式$` 和 `$$块级公式$$` |
+| 任务列表 | 可交互的 GFM 任务列表复选框 |
+| 表格导出 | 复制表格数据为 JSON |
+| 代码操作 | 复制代码、复制行、复制链接、切换语言 |
+| 图片懒加载 | 基于 IntersectionObserver 的懒加载 |
 
 ## 键盘快捷键
 

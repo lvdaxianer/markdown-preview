@@ -2,8 +2,40 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 import { VitePWA } from 'vite-plugin-pwa'
+import path from 'node:path'
 
-export default defineConfig({
+// Library build configuration
+const libConfig = defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
+  },
+  build: {
+    lib: {
+      entry: path.resolve(__dirname, 'src/library/entry.ts'),
+      name: 'MarkdownPreview',
+      formats: ['umd', 'es'],
+      fileName: (format) => `markdown-preview.${format}.js`
+    },
+    rollupOptions: {
+      // Bundle all dependencies for standalone UMD build
+      external: [],
+      output: {
+        // Global variable name for UMD build
+        globals: {},
+        // Inline dynamic imports
+        inlineDynamicImports: true
+      }
+    },
+    // Copy only specific files, not everything from public
+    copyPublicDir: false
+  }
+})
+
+// App build configuration
+const appConfig = defineConfig({
   base: '/markdown-preview/',
   plugins: [
     vue(),
@@ -147,4 +179,9 @@ export default defineConfig({
       }
     }
   }
+})
+
+// Export config based on mode
+export default defineConfig(({ mode }) => {
+  return mode === 'lib' ? libConfig : appConfig
 })
